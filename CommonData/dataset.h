@@ -9,6 +9,8 @@
 
 class DataSet : public DataSetBaseNode
 {
+	Q_OBJECT
+	
 public:
 	typedef 	std::map<std::string,columnType> colTypeMap;
 	

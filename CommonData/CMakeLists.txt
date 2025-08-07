@@ -41,7 +41,7 @@ target_include_directories(
 	${R_INCLUDE_PATH}
 	${R_HOME_PATH}/include
 	${RCPP_PATH}/include
-  ${Boost_INCLUDE_DIRS}
+	${Boost_INCLUDE_DIRS}
 	PRIVATE
 	SQLite::SQLite3
 	)
@@ -49,6 +49,8 @@ target_include_directories(
 target_link_libraries(
     CommonData
     PUBLIC
+	Qt::Core
+	Qt::Gui
     LibArchive::LibArchive
 #    Common
     SQLite::SQLite3

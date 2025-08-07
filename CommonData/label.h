@@ -21,11 +21,12 @@ class DatabaseInterface;
 /// and Column makes sure (_dbUpdateLabelOrder) the order is stored in the database when it is changed.
 class Label : public DataSetBaseNode
 {
+	Q_OBJECT
+	
 friend Column;
 
 protected:
-								/// Default values are set in DataSet*::_createLabel and that is also what you should use!
-								Label(Column * column, const std::string & label, int value, bool filterAllows, const std::string & description, const Json::Value & originalValue, int order, int id); 
+								Label(Column * column, const std::string & label, int value, bool filterAllows = true, const std::string & description = "", const Json::Value & originalValue = Json::nullValue, int order = -1, int id = -1); 
 
 public:	
 	static const int NO_LABEL;
@@ -72,6 +73,10 @@ public:
 
 			DatabaseInterface	& db();
 	const	DatabaseInterface	& db() const;
+	
+signals:
+	void				manualEditMade();
+	void				labelFilterChanged();
 
 protected:
 	std::function<void()>		_emitLabelFilterChanged;

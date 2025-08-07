@@ -3,6 +3,7 @@
 
 #include "enumutilities.h"
 #include <functional>
+#include <QAbstractTableModel>
 
 DECLARE_ENUM(dataSetBaseNodeType,	unknown, dataSet, filter, column, label);
 
@@ -16,7 +17,7 @@ DECLARE_ENUM(dataSetBaseNodeType,	unknown, dataSet, filter, column, label);
 /// 
 /// This structure of children and parents is used to both mirror the database as the necessary structure for all
 /// derived classes and is the underlying treemodel for DataSetPackage
-class DataSetBaseNode
+class DataSetBaseNode : public QAbstractTableModel
 {
 public:
 			typedef std::set<DataSetBaseNode*> NodeSet;

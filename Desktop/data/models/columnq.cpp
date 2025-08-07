@@ -9,19 +9,7 @@
 ColumnQ::ColumnQ(DataSetQ *data, int id)
 	: Column(data, id)
 {
-	connect(this, &ColumnQ::manualEditMade,		data, &DataSetQ::manualEditMade				);
-	connect(this, &ColumnQ::modelReset,			data, &DataSetQ::refresh					);
-	connect(this, &ColumnQ::columnChanged,		data, &DataSetQ::handleColumnChanged		);
-	connect(this, &ColumnQ::labelsReordered,	data, &DataSetQ::handleLabelsReordered		);
-	connect(this, &ColumnQ::columnTypeChanged,	data, &DataSetQ::handleColumnTypeChanged	);
-	connect(this, &ColumnQ::runFilter,			data, &DataSetQ::runFilter					);
-	connect(this, &ColumnQ::labelFilterChanged,	data, &DataSetQ::labelFilterChanged			);
-	connect(this, &ColumnQ::showWarning,		data, &DataSetQ::showWarning				);
 
-	_emitLabelFilterChanged = [&](){ emit this->labelFilterChanged();		};
-	_emitTypeChanged		= [&](){ emit this->columnTypeChanged(this);	};
-	_beginResetModel		= [&](){ emit this->beginResetModel();			};
-	_endResetModel			= [&](){ emit this->endResetModel();			};
 }
 
 QHash<int, QByteArray> ColumnQ::roleNames() const

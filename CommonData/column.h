@@ -8,6 +8,7 @@
 #include <list>
 #include "emptyvalues.h"
 #include <cmath>
+
 class DataSet;
 class Analysis;
 
@@ -40,6 +41,8 @@ class Analysis;
 /// It also handles storing the information of computed columns (those used to be split off)
 class Column : public DataSetBaseNode
 {
+	Q_OBJECT
+	
 	friend DatabaseInterface;
 public:
 	typedef std::map<std::pair<std::string, std::string>, Label*>	LabelByStrStr;
@@ -61,7 +64,24 @@ public:
 			void					dbUpdateComputedColumnStuff();
 			void					dbUpdateValues();
 			void					dbDelete(bool cleanUpRest = true);
-																														
+			
+	QHash<int, QByteArray>			roleNames()																						const	override;
+			int						rowCount(		const QModelIndex &parent = QModelIndex())										const	override;
+			int						columnCount(	const QModelIndex &parent = QModelIndex())										const	override;
+			QVariant				headerData(		int section, Qt::Orientation orientation, int role = Qt::DisplayRole )			const	override;
+			QVariant				data(			const QModelIndex &index, int role = Qt::DisplayRole)							const	override;
+			bool					setData(		const QModelIndex &index, const QVariant &value, int role)								override;
+			
+			void					refresh()	{ beginResetModel(); endResetModel(); }
+			QList<QVariant>			getColumnValuesAsDoubleList()	const;
+
+			bool					setLabelDescription(int labelRow, const QString &	newDescription	);
+			bool					setLabelDisplay(	int labelRow, const QString &	newLabel		);
+			bool					setLabelValue(		int labelRow, const QString &	newLabelValue	);
+			bool					setLabelAllowFilter(int labelRow, bool				newAllowValue	);
+
+			std::string				generateLabelFilter() const;
+																															
 			
 			bool					setName(			const std::string & name			);
 			void					setTitle(			const std::string & title			);
@@ -89,7 +109,7 @@ public:
 			bool					overwriteDataAndType(	stringvec		data, columnType colType);
 			
 			bool					allLabelsPassFilter()	const;
-                        bool					hasLabelFilter()				const;
+			bool					hasLabelFilter()				const;
 			void					resetFilter();
 			void					incRevision() override;
 			bool					checkForUpdates();
@@ -114,7 +134,6 @@ public:
 				  std::string		rCodeStripped()			const	{ return stringUtils::stripRComments(_rCode);	}
 				  std::string		constructorJsonStr()	const	{ return _constructorJson.toStyledString();	}
 			const Json::Value	&	constructorJson()		const	{ return _constructorJson;	}
-			size_t					rowCount()				const	{ return _dbls.size(); }
 			const intvec		&	ints()					const	{ return _ints; }
 			const doublevec		&	dbls()					const	{ return _dbls; }
 			
@@ -240,6 +259,19 @@ public:
 	static	bool					autoSortByValuesByDefault();
 	
 protected:
+			boolvec					getFilterAllows() const;
+			void					resetFilterAllows();
+			Label *					connectNewLabel(LabelQ *newLabel);
+	virtual	Label *					_createLabel(
+													const std::string & label, 
+													int					value, 
+													bool				filterAllows	= true, 
+													const std::string & description		= "", 
+													const Json::Value & originalValue	= Json::nullValue, 
+													int					order			= -1, 
+													int					id				= -1)														override;
+			
+	
 			void					_checkForDependencyLoop(stringset foundNames, std::list<std::string> loopList);
 			void					_dbUpdateLabelOrder(bool noIncRevisionWhenBatchedPlease = false);		///< Sets the order of the _labels to label.order and in DB
 			intintmap				_updateNonEmptyIndexesAndLabelOrder();
@@ -254,14 +286,15 @@ protected:
 			int						_labelMapIt(Label *label);
 			void					_labelMapUpdates(Label *label, const std::string & previousDisplay, const std::string & previousOriginal);
 
-	virtual	Label *					_createLabel(
-					const std::string & label, 
-					int					value, 
-					bool				filterAllows	= true, 
-					const std::string & description		= "", 
-					const Json::Value & originalValue	= Json::nullValue, 
-					int					order			= -1, 
-					int					id				= -1);
+signals:
+			void					manualEditMade();
+			void					dataSetShouldRefresh();
+			void					columnChanged(		ColumnQ * column);
+			void					columnTypeChanged(	ColumnQ * column);
+			void					labelsReordered(	ColumnQ * column);
+			void					labelFilterChanged();
+			void					runFilter();
+			void					showWarning(						QString title, QString msg);
 			
 			
 protected:
@@ -311,7 +344,7 @@ private:
 
 };
 
-typedef std::vector<Column*> Columns;
-typedef std::set<Column*> ColumnSet;
+typedef std::vector<Column*>	Columns;
+typedef std::set<Column*>		ColumnSet;
 
 #endif // COLUMN_H

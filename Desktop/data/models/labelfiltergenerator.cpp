@@ -41,7 +41,7 @@ std::string LabelFilterGenerator::generateFilter()
 		if(moreThanOne)
 			newGeneratedFilter << "(";
 		
-		for(ColumnQ * c : _filter->dataQ()->columnsQ())
+		for(Column * c : _filter->data()->columns())
 			if(c->hasLabelFilter())
 			{
 				newGeneratedFilter << (first ? "" : " & ") << c->generateLabelFilter();

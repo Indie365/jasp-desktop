@@ -2,7 +2,7 @@
 #include "datasetbasenode.h"
 
 DataSetBaseNode::DataSetBaseNode(dataSetBaseNodeType typeNode, DataSetBaseNode * parent) 
-	: _type(typeNode), _parent(parent)
+	: QAbstractTableModel(parent), _type(typeNode), _parent(parent)
 {
 	if(_parent)
 		_parent->registerChild(this);
