@@ -1,11 +1,11 @@
 #include "log.h"
 #include "undostack.h"
 #include "columnmodel.h"
-#include "models/filterq.h"
-#include "utilities/qutils.h"
+#include "models/Filter.h"
+#include "qutils.h"
 #include "timers.h"
 #include "datasettablemodel.h"
-#include "datasetpackageenums.h"
+#include "dataenums.h"
 #include "computedcolumnmodel.h"
 
 UndoStack* UndoStack::_undoStack = nullptr;
@@ -662,7 +662,7 @@ void ReverseLabelCommand::redo()
 	DataSetPackage::pkg()->labelReverse(_colId); //through DataSetPackage to make sure signals get sent
 }
 
-SetJsonFilterCommand::SetJsonFilterCommand(FilterQ * filter, const QString& newJsonValue)
+SetJsonFilterCommand::SetJsonFilterCommand(Filter * filter, const QString& newJsonValue)
 	: UndoModelCommand(), _filter{filter}, _newJsonValue{newJsonValue}
 {
 	setText(QObject::tr("Change drag and drop filter"));
@@ -679,7 +679,7 @@ void SetJsonFilterCommand::redo()
 	_filter->setConstructorJson(_newJsonValue);
 }
 
-SetRFilterCommand::SetRFilterCommand(FilterQ * filter, const QString& newRFilter)
+SetRFilterCommand::SetRFilterCommand(Filter * filter, const QString& newRFilter)
 	: UndoModelCommand(), _filter{filter}, _newRFilter{newRFilter}
 {
 	setText(QObject::tr("Change R filter"));

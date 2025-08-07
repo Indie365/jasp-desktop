@@ -6,7 +6,7 @@
 #include <QMap>
 #include "log.h"
 #include "datasetpackage.h"
-#include "models/filterq.h"
+#include "models/Filter.h"
 
 FilterModel::FilterModel(QObject * parent)
 	: QObject(parent)

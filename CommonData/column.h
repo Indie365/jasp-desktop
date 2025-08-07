@@ -261,16 +261,7 @@ public:
 protected:
 			boolvec					getFilterAllows() const;
 			void					resetFilterAllows();
-			Label *					connectNewLabel(LabelQ *newLabel);
-	virtual	Label *					_createLabel(
-													const std::string & label, 
-													int					value, 
-													bool				filterAllows	= true, 
-													const std::string & description		= "", 
-													const Json::Value & originalValue	= Json::nullValue, 
-													int					order			= -1, 
-													int					id				= -1)														override;
-			
+			Label *					connectNewLabel(Label *newLabel);
 	
 			void					_checkForDependencyLoop(stringset foundNames, std::list<std::string> loopList);
 			void					_dbUpdateLabelOrder(bool noIncRevisionWhenBatchedPlease = false);		///< Sets the order of the _labels to label.order and in DB
@@ -289,20 +280,12 @@ protected:
 signals:
 			void					manualEditMade();
 			void					dataSetShouldRefresh();
-			void					columnChanged(		ColumnQ * column);
-			void					columnTypeChanged(	ColumnQ * column);
-			void					labelsReordered(	ColumnQ * column);
+			void					columnChanged(		const Column * column);
+			void					columnTypeChanged(	const Column * column);
+			void					labelsReordered(	const Column * column);
 			void					labelFilterChanged();
 			void					runFilter();
 			void					showWarning(						QString title, QString msg);
-			
-			
-protected:
-			std::function<void()>	_emitLabelFilterChanged;
-			std::function<void()>	_emitTypeChanged;
-			std::function<void()>	_beginResetModel;
-			std::function<void()>	_endResetModel;
-
 
 private:
 			DataSet			* const	_data;

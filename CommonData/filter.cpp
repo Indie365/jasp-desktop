@@ -1,13 +1,18 @@
 #include <cassert>
 #include "filter.h"
 #include "timers.h"
+#include "qutils.h"
 #include "dataset.h"
+#include "dataenums.h"
 #include "jsonutilities.h"
 #include "databaseinterface.h"
+#include "labelfiltergenerator.h"
 
 Filter::Filter(DataSet * data)
 	: DataSetBaseNode(dataSetBaseNodeType::filter, data), _data(data), _name(DEFAULT_FILTER_NAME)
-{ }
+{ 
+	connect(this, &Filter::dataSetShouldRefresh, data, &DataSet::refresh);
+}
 
 Filter::Filter(DataSet * data, const std::string & name, bool createIfMissing)
 	: DataSetBaseNode(dataSetBaseNodeType::filter), _data(data), _name(name)
@@ -17,6 +22,8 @@ Filter::Filter(DataSet * data, const std::string & name, bool createIfMissing)
 	if(db().filterGetId(_name) > -1)	dbLoad();
 	else if(createIfMissing)			dbCreate();
 	else								throw std::runtime_error("Filter by name '" + _name + "' but it doesnt exist and createIfMissing=false!\nAre you sure this filter should exist?");
+	
+	connect(this, &Filter::dataSetShouldRefresh, data, &DataSet::refresh);
 }
 
 void Filter::dbCreate()
@@ -51,7 +58,8 @@ void Filter::dbUpdateErrorMsg()
 		db().transactionWriteBegin();
 		db().filterUpdateErrorMsg(_id, _errorMsg);
 		if(oldError != _errorMsg)
-			_errorMsgChanged();
+			emit filterErrorMsgChanged();
+		
 		incRevision();
 		db().transactionWriteEnd();
 	}
@@ -78,10 +86,10 @@ void Filter::dbLoad()
 
 	rescanForColumns();
 
-	if(oldRFilter			!= _rFilter)			_rFilterChanged();
-	if(oldGeneratedFilter	!= _generatedFilter)	_generatedFilterChanged();
-	if(oldConstructorJson	!= _constructorJson)	_constructorJsonChanged();
-	if(oldConstructorR		!= _constructorR)		_constructorRChanged();
+	if(oldRFilter			!= _rFilter)			emit rFilterChanged();
+	if(oldGeneratedFilter	!= _generatedFilter)	emit generatedFilterChanged();
+	if(oldConstructorJson	!= _constructorJson)	emit constructorJsonChanged();
+	if(oldConstructorR		!= _constructorR)		emit constructorRChanged();
 	
 	dbLoadResultAndError();
 
@@ -134,7 +142,7 @@ void Filter::dbLoadResultAndError()
 	_errorMsg = db().filterLoadErrorMsg(_id);
 
 	 if(db().filterSelect(_id, _filtered))
-		_filteredChanged(); 
+		emit filteredChanged(); 
 	 
 	 calculateFilteredRowCount();
 	 
@@ -189,7 +197,7 @@ void Filter::setName(const std::string &name)
 	dbUpdate();
 
 	if(wasChange)
-		_nameChanged();
+		emit nameChanged();
 }
 
 void Filter::setRFilter(const std::string &rFilter)
@@ -202,7 +210,7 @@ void Filter::setRFilter(const std::string &rFilter)
 	dbUpdate();
 
 	if(wasChange)
-		_rFilterChanged();
+		emit rFilterChanged();
 }
 
 void Filter::calculateFilteredRowCount()
@@ -216,7 +224,7 @@ void Filter::calculateFilteredRowCount()
 	_filteredRowCount = newRowCount;
 
 	if(wasChange)
-		_filteredRowCountChanged();
+		emit filteredRowCountChanged();
 }
 
 void Filter::setGeneratedFilter(const std::string &generatedFilter)
@@ -227,7 +235,7 @@ void Filter::setGeneratedFilter(const std::string &generatedFilter)
 	dbUpdate();
 
 	if(wasChange)
-		_generatedFilterChanged();
+		emit generatedFilterChanged();
 }
 
 
@@ -241,7 +249,7 @@ void Filter::setConstructorJson(const std::string &constructorJson)
 	dbUpdate(); 
 
 	if(wasChange)
-		_constructorJsonChanged();
+		emit constructorJsonChanged();
 }
 
 void Filter::setConstructorR(const std::string &constructorR)
@@ -252,7 +260,7 @@ void Filter::setConstructorR(const std::string &constructorR)
 	dbUpdate();
 
 	if(wasChange)
-		_constructorRChanged();
+		emit constructorRChanged();
 }
 
 void Filter::setInvalidated(bool invalidated)
@@ -263,7 +271,7 @@ void Filter::setInvalidated(bool invalidated)
 	dbUpdate();
 
 	if(wasChange)
-		_invalidatedChanged();
+		emit invalidatedChanged();
 
 }
 
@@ -275,7 +283,7 @@ void Filter::setErrorMsg(const std::string &errorMsg)
 	dbUpdateErrorMsg();
 
 	if(wasChange)
-		_errorMsgChanged();
+		emit filterErrorMsgChanged();
 }
 
 stringset Filter::columnsUsedInConstructor() const
@@ -309,4 +317,65 @@ void Filter::rescanForColumns()
 {
 	_columnsUsedInRFilter		= data()->findUsedColumnNames(_rFilter);
 	_columnsInConstructorJson	= JsonUtilities::convertDragNDropFilterJSONToSet(_constructorJson);
+}
+
+
+QHash<int, QByteArray> Filter::roleNames() const
+{
+	static bool						set = false;
+	static QHash<int, QByteArray> roles = QAbstractTableModel::roleNames();
+
+	if(!set)
+	{
+		for(const auto & enumString : dataPkgRolesToStringMap())
+			roles[int(enumString.first)] = QString::fromStdString(enumString.second).toUtf8();
+
+		set = true;
+	}
+
+	return roles;
+}
+
+int Filter::rowCount(const QModelIndex &parent) const
+{
+	return parent.isValid() ? 0 : filtered().size();
+}
+
+int Filter::columnCount(const QModelIndex &parent) const
+{
+	return parent.isValid() ? 0 : 1;
+}
+
+QVariant Filter::data(const QModelIndex &index, int role) const
+{
+	if(!index.isValid())
+		return QVariant();
+	
+	
+	if(index.row() >= rowCount() || index.column() >= columnCount())
+		return QVariant(); // if there is no data then it doesn't matter what role we play
+	
+	switch(role)
+	{
+	case Qt::DisplayRole:									
+	case int(dataPkgRoles::filter):							return QVariant(filtered()[index.row()]);
+	}
+	
+	return QVariant();
+}
+
+const char * Filter::defaultRFilter()
+{
+	static std::string defaultFilter;
+
+	const std::string forceTranslatedStuffToAlwaysBeAComment =
+		tr(
+			"Above you see the code that JASP generates for both value filtering and the drag&drop filter."					"\n"
+			"This default result is stored in 'generatedFilter' and can be replaced or combined with a custom filter."		"\n"
+			"To combine you can append clauses using '&': 'generatedFilter & customFilter & perhapsAnotherFilter'"			"\n"
+			"Click the (i) icon in the lower right corner for further help."												"\n").toStdString();
+
+	defaultFilter = "# " + stringUtils::replaceBy(forceTranslatedStuffToAlwaysBeAComment, "\n", "\n# ") + "\n\ngeneratedFilter";
+
+	return defaultFilter.c_str();
 }

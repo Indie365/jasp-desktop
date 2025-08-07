@@ -1,7 +1,7 @@
 #include "listmodelfiltereddataentry.h"
 #include "columnutils.h"
 #include "controls/tableviewbase.h"
-#include "utilities/qutils.h"
+#include "qutils.h"
 #include "log.h"
 #include "controls/jaspcontrol.h"
 #include "filter.h"

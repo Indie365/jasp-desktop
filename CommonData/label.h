@@ -35,6 +35,11 @@ public:
 			void				dbCreate();
 			void				dbLoad(int labelId = -1);
 			void				dbUpdate();
+			
+	QHash<int, QByteArray>		roleNames()																						const	override;
+			int					rowCount(		const QModelIndex &parent = QModelIndex())										const	override;
+			int					columnCount(	const QModelIndex &parent = QModelIndex())										const	override;
+			QVariant			data(			const QModelIndex &index, int role = Qt::DisplayRole)							const	override;
 
 			Label			&	operator=(const Label &label);
 			
@@ -65,7 +70,7 @@ public:
 			bool				setDescription(		const std::string & description);
 			bool				setFilterAllows(	bool allowFilter);
 			void				setUserAdded(		bool userAddedIt);
-			void				setInformation(Column * column, int id, int order, const std::string &label, int value, bool filterAllows, const std::string & description, const Json::Value & originalValue);
+			void				setInformation(		Column * column, int id, int order, const std::string &label, int value, bool filterAllows, const std::string & description, const Json::Value & originalValue);
 			
 			void				updateDoubleLabelsPostLocaleChange();
 

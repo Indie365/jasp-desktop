@@ -6,7 +6,7 @@
 #include <json/json.h>
 #include <QAbstractItemModel>
 
-class FilterQ;
+class Filter;
 class ColumnModel;
 class ComputedColumnModel;
 
@@ -89,13 +89,13 @@ private:
 class SetJsonFilterCommand: public UndoModelCommand
 {
 public:
-	SetJsonFilterCommand(FilterQ * filter, const QString& newJsonValue);
+	SetJsonFilterCommand(Filter * filter, const QString& newJsonValue);
 
 	void undo()					override;
 	void redo()					override;
 
 private:
-	FilterQ				*	_filter;
+	Filter				*	_filter;
 	QString					_oldJsonValue,
 							_newJsonValue;
 };
@@ -103,13 +103,13 @@ private:
 class SetRFilterCommand: public UndoModelCommand
 {
 public:
-	SetRFilterCommand(FilterQ* filter, const QString& newRValue);
+	SetRFilterCommand(Filter* filter, const QString& newRValue);
 
 	void undo()					override;
 	void redo()					override;
 
 private:
-	FilterQ				*	_filter;
+	Filter				*	_filter;
 	QString					_oldRFilter,
 							_newRFilter;
 };

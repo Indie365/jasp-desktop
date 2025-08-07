@@ -12,6 +12,7 @@
 
 class DataSet;
 class DatabaseInterface;
+class LabelFilterGenerator;
 
 ///Interface to sqlite Filters table
 ///
@@ -31,12 +32,12 @@ class Filter : public DataSetBaseNode
 	friend DataSet;
 	
 	Q_PROPERTY( QString name				READ nameQ											NOTIFY nameChanged				)
-	Q_PROPERTY( QString generatedFilter		READ generatedFilter	WRITE setGeneratedFilter	NOTIFY generatedFilterChanged	)
-	Q_PROPERTY( QString rFilter				READ rFilter			WRITE setRFilter			NOTIFY rFilterChanged			)
-	Q_PROPERTY( QString constructorJson		READ constructorJson	WRITE setConstructorJson	NOTIFY constructorJsonChanged	)
-	Q_PROPERTY( QString constructorR		READ constructorR		WRITE setConstructorR		NOTIFY constructorRChanged		)
+	Q_PROPERTY( QString generatedFilter		READ generatedFilterQ	WRITE setGeneratedFilter	NOTIFY generatedFilterChanged	)
+	Q_PROPERTY( QString rFilter				READ rFilterQ			WRITE setRFilter			NOTIFY rFilterChanged			)
+	Q_PROPERTY( QString constructorJson		READ constructorJsonQ	WRITE setConstructorJson	NOTIFY constructorJsonChanged	)
+	Q_PROPERTY( QString constructorR		READ constructorRQ		WRITE setConstructorR		NOTIFY constructorRChanged		)
 	Q_PROPERTY( QString statusBarText		READ statusBarText									NOTIFY statusBarTextChanged		)
-	Q_PROPERTY( QString filterErrorMsg		READ filterErrorMsg									NOTIFY filterErrorMsgChanged	)
+	Q_PROPERTY( QString filterErrorMsg		READ filterErrorMsgQ								NOTIFY filterErrorMsgChanged	)
 	Q_PROPERTY( bool 	hasFilter			READ hasFilter										NOTIFY hasFilterChanged			)
 	Q_PROPERTY( QString defaultRFilter		READ defaultRFilter									NOTIFY defaultRFilterChanged	)
 	Q_PROPERTY( int		filteredRowCount	READ filteredRowCount								NOTIFY filteredRowCountChanged	)
@@ -45,6 +46,12 @@ class Filter : public DataSetBaseNode
 public:
 	Filter(DataSet * data);
 	Filter(DataSet * data, const std::string & name, bool createIfMissing = true);
+	
+	QHash<int, QByteArray>		roleNames()																						const	override;
+			int					rowCount(		const QModelIndex &parent = QModelIndex())										const	override;
+			int					columnCount(	const QModelIndex &parent = QModelIndex())										const	override;
+			QVariant			data(			const QModelIndex &index, int role = Qt::DisplayRole)							const	override;
+	
 
 	DataSet					*	data()				const { return _data;					}
 	int							id()				const { return _id;						}
@@ -123,6 +130,7 @@ signals:
 	void						constructorRChanged();
 	void						statusBarTextChanged();
 	void						filterErrorMsgChanged();
+	void						defaultRFilterChanged(); //should we cll this on a language change? Or does it automatically go right cause we reset qml?
 	void						generatedFilterChanged();
 	void						constructorJsonChanged();
 	void						filteredRowCountChanged();
@@ -132,20 +140,9 @@ protected:
 	void						calculateFilteredRowCount();
 	void						rescanForColumns();
 
-	std::function<void()>		_nameChanged;
-	std::function<void()>		_rFilterChanged;
-	std::function<void()>		_filteredChanged;
-	std::function<void()>		_generatedFilterChanged;
-	std::function<void()>		_filteredRowCountChanged;
-	std::function<void()>		_constructorJsonChanged;
-	std::function<void()>		_constructorRChanged;
-	std::function<void()>		_invalidatedChanged;
-	std::function<void()>		_errorMsgChanged;
 	
 protected slots:
 			void datasetChanged(QStringList changedColumns, QStringList missingColumns, QMap<QString, QString> changeNameColumns, bool rowCountChanged, bool);
-
-	
 
 
 private:

@@ -2,9 +2,9 @@
 #include "jasptheme.h"
 #include "columnmodel.h"
 #include "columnutils.h"
-#include "utilities/qutils.h"
+#include "qutils.h"
 #include "datasettablemodel.h"
-#include "data/models/columnq.h"
+#include "data/models/Column.h"
 #include "computedcolumnmodel.h"
 #include "gui/preferencesmodel.h"
 
@@ -501,13 +501,13 @@ void ColumnModel::filteredOutChangedHandler(int c)
 
 int ColumnModel::filteredOut() const
 {
-	this should obviously just be taken straight from the ColumnQ
+	this should obviously just be taken straight from the Column
 	return DataSetPackage::pkg()->filteredOut(chosenColumn());
 }
 
 void ColumnModel::resetFilterAllows()
 {
-	this should obviously just be done straight through the ColumnQ
+	this should obviously just be done straight through the Column
 	DataSetPackage::pkg()->resetFilterAllows(chosenColumn());
 }
 
@@ -522,11 +522,11 @@ void ColumnModel::setVisible(bool visible)
 	emit visibleChanged(_visible);
 }
 
-ColumnQ * ColumnModel::column() const
+Column * ColumnModel::column() const
 {
 	if (_virtual) return nullptr;
 
-	return static_cast<ColumnQ *>(node());
+	return static_cast<Column *>(node());
 }
 
 int ColumnModel::chosenColumn() const

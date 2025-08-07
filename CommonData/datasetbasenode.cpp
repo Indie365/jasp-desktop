@@ -53,22 +53,16 @@ int DataSetBaseNode::nestedRevision()
 	return rev;
 }
 
-void DataSetBaseNode::setModifiedCallback(std::function<void ()> callback)
-{
-	_somethingModifiedCallback = callback;
-}
-
 void DataSetBaseNode::checkForChanges()
 {
 	if(_parent)
 		_parent->checkForChanges();
-	
-	else if(_somethingModifiedCallback) //we have a callback so use it
+	else
 	{
 		int nested = nestedRevision();
 		
 		if(nested != _previousNestedRevision)
-			_somethingModifiedCallback();
+			emit somethingModified();
 		
 		_previousNestedRevision = nested;
 	}

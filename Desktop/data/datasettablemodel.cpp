@@ -17,9 +17,9 @@
 //
 
 #include "datasettablemodel.h"
-#include "utilities/qutils.h"
+#include "qutils.h"
 #include "log.h"
-#include "datasetpackageenums.h"
+#include "dataenums.h"
 
 DataSetTableModel::DataSetTableModel(bool showInactive) 
 : QSortFilterProxyModel(DataSetPackage::pkg()), 
@@ -49,7 +49,7 @@ void DataSetTableModel::setShowInactive(bool showInactive)
 	endResetModel();
 }
 
-void DataSetTableModel::handleDataSetQChange()
+void DataSetTableModel::handleDataSetChange()
 {
 	setSourceModel(DataSetPackage::pkg()->dataSet());
 }

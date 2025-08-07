@@ -26,7 +26,7 @@
 #include <QFileInfo>
 #include <json/json.h>
 #include "undostack.h"
-#include "models/datasetq.h"
+#include "models/DataSet.h"
 #include "databaseinterface.h"
 #include <QSortFilterProxyModel>
 
@@ -49,7 +49,7 @@ class DataSetPackage : public QObject
 	Q_PROPERTY(bool			dataMode				READ dataMode											NOTIFY dataModeChanged				)
 	Q_PROPERTY(bool			synchingExternally		READ synchingExternally		WRITE setSynchingExternally NOTIFY synchingExternallyChanged	) //might have to be moved to dataset when we have multiple datasets, alse CurrentDataFile in FileMenu will need to be looked at...
 	Q_PROPERTY(bool			manualEdits				READ manualEdits			WRITE setManualEdits		NOTIFY manualEditsChanged			) ///< Did the user change something in the data in such a way that external synching should be disabled if enabled?
-	Q_PROPERTY(DataSetQ *	dataSet					READ dataSet											NOTIFY dataSetQChanged				)
+	Q_PROPERTY(DataSet *	dataSet					READ dataSet											NOTIFY DataSetChanged				)
 	
 public:
 	
@@ -58,7 +58,7 @@ public:
 							DataSetPackage(QObject * parent);
 							~DataSetPackage();
 		static Filter	*	filter();
-		DataSetQ		*	dataSet() { return _dataSet; }
+		DataSet		*	dataSet() { return _dataSet; }
 		void				setEngineSync(EngineSync * engineSync);
 		void				reset(bool newDataSet = true);
 		void				setDataSetSize(size_t columnCount, size_t rowCount);
@@ -278,7 +278,7 @@ signals:
 				void				descriptionChanged();
 				void				refreshAllAnalyses();
 				void				refreshAllCompCols();
-				void				dataSetQChanged();
+				void				DataSetChanged();
 
 public slots:
 				void				refreshColumn(						QString columnName);
@@ -309,7 +309,7 @@ private:
 private:
 	static DataSetPackage	*	_singleton;
 	DatabaseInterface		*	_db							= nullptr;
-	DataSetQ				*	_dataSet					= nullptr;
+	DataSet				*	_dataSet					= nullptr;
 	EngineSync				*	_engineSync					= nullptr;
 
 	QString						_currentFile,

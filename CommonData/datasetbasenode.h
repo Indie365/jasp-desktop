@@ -37,8 +37,6 @@ public:
 	
 			int						revision() { return _revision; }
 			int						nestedRevision();
-			
-			void					setModifiedCallback(std::function<void()> callback); ///< Should only be call for topnodes like DataSet. 
 	
 protected:
 			void					checkForChanges();
@@ -48,9 +46,11 @@ protected:
 			NodeSet					_children;
 			int						_revision	= 1; ///< We use revision both inside the database to track whether a node should be reloaded. but also to set packageModified in DataSetPackage on changes
 			
+signals:
+			void					somethingModified();
+			
 private:
-			int						_previousNestedRevision;
-			std::function<void()>	_somethingModifiedCallback;			
+			int						_previousNestedRevision;			
 };
 
 #endif // DATASETBASENODE_H

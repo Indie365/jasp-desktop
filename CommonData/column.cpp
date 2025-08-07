@@ -1,11 +1,12 @@
 ﻿#include "log.h"
+#include <cassert>
+#include "qutils.h"
 #include "column.h"
 #include "timers.h"
 #include "dataset.h"
+#include "dataenums.h"
 #include "columnutils.h"
 #include "databaseinterface.h"
-#include <cassert>
-#include "dataenums.h"
 
 bool Column::_autoSortByValuesByDefault = true;
 
@@ -29,19 +30,15 @@ Column::Column(DataSet * data, int id)
 	if(_id != -1)
 		db().columnSetAutoSort(_id, _autoSortByValue); //Store autosort in db
 	
-	connect(this, &Column::manualEditMade,		data, &DataSet::manualEditMade				);
-	connect(this, &Column::modelReset,			data, &DataSet::refresh						);
-	connect(this, &Column::columnChanged,		data, &DataSet::handleColumnChanged			);
-	connect(this, &Column::labelsReordered,		data, &DataSet::handleLabelsReordered		);
-	connect(this, &Column::columnTypeChanged,	data, &DataSet::handleColumnTypeChanged		);
-	connect(this, &Column::runFilter,			data, &DataSet::runFilter					);
-	connect(this, &Column::labelFilterChanged,	data, &DataSet::labelFilterChanged			);
-	connect(this, &Column::showWarning,			data, &DataSet::showWarning					);
-
-	_emitLabelFilterChanged = [&](){ emit this->labelFilterChanged();		};
-	_emitTypeChanged		= [&](){ emit this->columnTypeChanged(this);	};
-	_beginResetModel		= [&](){ emit this->beginResetModel();			};
-	_endResetModel			= [&](){ emit this->endResetModel();			};
+	connect(this, &Column::manualEditMade,			data, &DataSet::manualEditMade				);
+	connect(this, &Column::modelReset,				data, &DataSet::refresh						);
+	connect(this, &Column::dataSetShouldRefresh,	data, &DataSet::refresh						);
+	connect(this, &Column::columnChanged,			data, &DataSet::handleColumnChanged			);
+	connect(this, &Column::labelsReordered,			data, &DataSet::handleLabelsReordered		);
+	connect(this, &Column::columnTypeChanged,		data, &DataSet::handleColumnTypeChanged		);
+	connect(this, &Column::runFilter,				data, &DataSet::runFilter					);
+	connect(this, &Column::labelFilterChanged,		data, &DataSet::labelFilterChanged			);
+	connect(this, &Column::showWarning,				data, &DataSet::showWarning					);
 }
 
 Column::~Column()
@@ -204,7 +201,7 @@ void Column::setType(columnType colType)
 	db().columnSetType(_id, _type);
 	incRevision();
 
-	_emitTypeChanged();
+	emit columnTypeChanged(this);
 }
 
 bool Column::hasCustomEmptyValues() const
@@ -925,12 +922,6 @@ int Column::_labelMapIt(Label * label)
 	return label->intsId();
 }
 
-Label * Column::_createLabel(const std::string &label, int value, bool filterAllows, const std::string &description, const Json::Value &originalValue, int order, int id)
-{
-	return new Label(this, label, value, filterAllows, description, originalValue, order, id);
-}
-
-
 int Column::labelsAdd(int value, const std::string & display, bool filterAllows, const std::string & description, const Json::Value & originalValue, int order, int id)
 {
 	JASPTIMER_SCOPE(Column::labelsAdd lotsa arg);
@@ -940,11 +931,11 @@ int Column::labelsAdd(int value, const std::string & display, bool filterAllows,
 	if(_labelByValDis.count(valDisplay))
 		return _labelByValDis.at(valDisplay)->intsId();
 
-	Label * label = _createLabel(display, value, filterAllows, description, originalValue, order, id);
+	Label * label = new Label(this, display, value, filterAllows, description, originalValue, order, id);
 	_labels.push_back(label);
 
 	if(hasLabelFilter())
-		_emitLabelFilterChanged();
+		emit labelFilterChanged();
 	
 	return _labelMapIt(label);
 }
@@ -992,7 +983,7 @@ int Column::labelsSet(int labelIndex, int value, const std::string &display, boo
 		if(_labels.size() < labelIndex+1)
 			_labels			. resize(labelIndex+1);
 
-		_labels[labelIndex]	= _createLabel(display, value, filterAllows, description, originalValue, order, id);
+		_labels[labelIndex]	= new Label(this, display, value, filterAllows, description, originalValue, order, id);
 		label				= _labels[labelIndex];
 	}
 
@@ -1183,7 +1174,7 @@ std::string Column::getValue(size_t row, bool fancyEmptyValue, bool ignoreEmptyV
 	if(asType == columnType::unknown)
 	{
 		asType = _type;
-		_emitTypeChanged();
+		emit columnTypeChanged(this);
 	}
 	
 	if (row < rowCount())
@@ -2136,7 +2127,7 @@ void Column::deserializeLabelsForRevert(const Json::Value & labels)
 {
  	nonFilteredCountersReset();
 	
-	_beginResetModel();
+	emit beginResetModel();
 	beginBatchedLabelsDB();
 	
 	//intset	updatedLbls;
@@ -2210,7 +2201,7 @@ void Column::deserialize(const Json::Value &json)
 
 	_emptyValues->fromJson(json["customEmptyValues"]);
 
-	_beginResetModel();
+	emit beginResetModel();
 	size_t i=0;
 	_dbls.resize(json["dbls"].size());
 	for (const Json::Value& dblJson : json["dbls"])
@@ -2220,7 +2211,8 @@ void Column::deserialize(const Json::Value &json)
 	_ints.resize(json["ints"].size());
 	for (const Json::Value& intJson : json["ints"])
 		_ints[i++] = intJson.asInt();
-	_endResetModel();
+	
+	emit endResetModel();
 	
 	assert(_ints.size() == _dbls.size());
 	
@@ -2432,10 +2424,11 @@ QVariant Column::data(const QModelIndex &index, int role) const
 	case int(dataPkgRoles::valuesDblList):					return getColumnValuesAsDoubleList();
 	case int(dataPkgRoles::description):					return index.row() >= labels().size() ? "" : tq(labels()[index.row()]->description());
 	case int(dataPkgRoles::filter):							return index.row() >= labels().size() || labels()[index.row()]->filterAllows();
-	case int(dataPkgRoles::value):							return tq(labelsTempValue(index.row()));
-	case int(dataPkgRoles::lines):							return dataQ()->getDataSetViewLines(index.row() == 0, index.column() == 0, true, true);
+	case int(dataPkgRoles::value):							return tq(getValue(index.row()));
+	case int(dataPkgRoles::lines):							return data()->getDataSetViewLines(index.row() == 0, index.column() == 0, true, true);
 	case int(dataPkgRoles::label):							[[fallthrough]];
-	case Qt::DisplayRole:									return tq(labelsTempDisplay(index.row()));
+	case Qt::DisplayRole:									return tq(getDisplay(index.row(), true, true));
+	case int(dataPkgRoles::noSepaDisplay):					return tq(getDisplay(index.row(), false, false));
 	default:												return QVariant();
 	}
 }
@@ -2506,7 +2499,7 @@ bool Column::setLabelDisplay(int labelRow, const QString &newLabel)
 	{
 		aChange = true;
 
-		if(dataQ()->dataFileCanHaveLabels())
+		if(data()->dataFileCanHaveLabels())
 			setManual = true;
 	}
 
@@ -2649,9 +2642,9 @@ bool Column::setLabelAllowFilter(int labelRow, bool newAllowValue)
 		return false;
 }
 
-DataSetQ * Column::dataQ() const
+DataSet * Column::data() const
 {
-	return static_cast<DataSetQ*>(Column::data());
+	return static_cast<DataSet*>(Column::data());
 }
 
 QList<QVariant> Column::getColumnValuesAsDoubleList()	const
@@ -2664,17 +2657,17 @@ QList<QVariant> Column::getColumnValuesAsDoubleList()	const
 	return list;
 }
 
-Label * Column::connectNewLabel(LabelQ * newLabel)
+Label * Column::connectNewLabel(Label * newLabel)
 {
-	connect(newLabel, &LabelQ::manualEditMade,		this, &Column::manualEditMade);
-	connect(newLabel, &LabelQ::labelFilterChanged,	this, &Column::labelFilterChanged);
+	connect(newLabel, &Label::manualEditMade,		this, &Column::manualEditMade);
+	connect(newLabel, &Label::labelFilterChanged,	this, &Column::labelFilterChanged);
 	
 	return newLabel;
 }
 
 Label * Column::_createLabel(const std::string &label, int value, bool filterAllows, const std::string &description, const Json::Value &originalValue, int order, int id)
 {
-	return connectNewLabel(new LabelQ(this, label, value, filterAllows, description, originalValue, order, id));
+	return connectNewLabel(new Label(this, label, value, filterAllows, description, originalValue, order, id));
 }
 
 std::string	Column::generateLabelFilter() const

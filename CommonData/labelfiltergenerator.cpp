@@ -1,15 +1,15 @@
 #include "labelfiltergenerator.h"
-#include "utilities/qutils.h"
-#include "datasetq.h"
-#include "filterq.h"
-#include "columnq.h"
+#include "qutils.h"
+#include "dataset.h"
+#include "filter.h"
+#include "column.h"
 #include "timers.h"
 
-LabelFilterGenerator::LabelFilterGenerator(FilterQ * filter)
+LabelFilterGenerator::LabelFilterGenerator(Filter * filter)
 	: QObject(filter), _filter(filter)
 {
-	connect(_filter->dataQ(),	&DataSetQ::labelFilterChanged,	this,	&LabelFilterGenerator::regenerateGeneratedFilter	);
-	connect(_filter->dataQ(),	&DataSetQ::allFiltersReset,		this,	&LabelFilterGenerator::regenerateGeneratedFilter	);
+	connect(_filter->data(),	&DataSet::labelFilterChanged,	this,	&LabelFilterGenerator::regenerateGeneratedFilter	);
+	connect(_filter->data(),	&DataSet::allFiltersReset,		this,	&LabelFilterGenerator::regenerateGeneratedFilter	);
 }
 
 std::string LabelFilterGenerator::generateFilter()

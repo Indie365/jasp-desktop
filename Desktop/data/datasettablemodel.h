@@ -63,7 +63,7 @@ signals:
 
 public slots:
 	void					setShowInactive(bool showInactive);
-	void					handleDataSetQChange();
+	void					handleDataSetChange();
 				//void		onDataChanged(const QModelIndex &topLeft, const QModelIndex &bottomRight, const QVector<int> &roles) { if( roles.count(int(dataPkgRoles::filter)) > 0) invalidateFilter(); }
 
 

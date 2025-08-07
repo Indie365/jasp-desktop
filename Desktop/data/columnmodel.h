@@ -8,7 +8,7 @@
 #include "undostack.h"
 #include <QTimer>
 
-class ColumnQ;
+class Column;
 
 /// 
 /// This pipes through the label-information for a single column from DataSetPackage
@@ -76,7 +76,7 @@ public:
 	bool			visible()			const {	return _visible; }
 	int				filteredOut()		const;
 	int				chosenColumn()		const;
-	ColumnQ *		column()			const;
+	Column *		column()			const;
 	bool			nameEditable()		const;
 	
 	Q_INVOKABLE void reverse();

@@ -5,7 +5,7 @@
 #include <QObject>
 #include <QString>
 
-class FilterQ;
+class Filter;
 class UndoStack;
 
 ///
@@ -19,7 +19,7 @@ class FilterModel : public QObject
 public:
 	explicit					FilterModel(QObject * parent = nullptr);
 
-				FilterQ		*	filter()				const;
+				Filter		*	filter()				const;
 				void			init();
 
 				QString			rFilter()				const;
@@ -29,7 +29,6 @@ public:
 				QString			generatedFilter()		const;
 				QString			constructorJson()		const;
 				QVariantList	filterDropDownList()	const;
-	static		const char *	defaultRFilter();
 				bool			hasFilter()				const;
 
 	Q_INVOKABLE bool			isJustGeneratedFilter() const;

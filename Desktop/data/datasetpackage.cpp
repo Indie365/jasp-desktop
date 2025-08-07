@@ -17,7 +17,7 @@
 
 #include "datasetpackage.h"
 #include "log.h"
-#include "utilities/qutils.h"
+#include "qutils.h"
 #include <QThread>
 #include "engine/enginesync.h"
 #include "columnencoder.h"
@@ -45,7 +45,7 @@ DataSetPackage::DataSetPackage(QObject * parent) : QObject(parent)
 	
 	_db			= new DatabaseInterface(true);
 
-	_dataSet	= new DataSetQ(); //We create one here to make sure filter() etc can actually work
+	_dataSet	= new DataSet(); //We create one here to make sure filter() etc can actually work
 	setDefaultWorkspaceEmptyValues();
 	
 	connect(this, &DataSetPackage::isModifiedChanged,		this, &DataSetPackage::windowTitleChanged);
@@ -81,7 +81,7 @@ void DataSetPackage::createDataSet()
 	JASPTIMER_SCOPE(DataSetPackage::createDataSet);
 					
 	deleteDataSet();
-	_dataSet = new DataSetQ();
+	_dataSet = new DataSet();
 	connectDataSet();
 	setDefaultWorkspaceEmptyValues();
 	
@@ -102,7 +102,7 @@ void DataSetPackage::loadDataSet(std::function<void(float)> progressCallback)
 	
 	bool do019Upgrade = _jaspVersion < "0.19"; // A tweak needs to be made to the data as its loaded, see https://github.com/jasp-stats/jasp-desktop/pull/5367
 	
-	_dataSet = new DataSetQ(0);
+	_dataSet = new DataSet(0);
 	connectDataSet();
 	_dataSet->dbLoad(1, progressCallback, do019Upgrade); //Right now there can only be a dataSet with ID==1 so lets keep it simple
 	if (do019Upgrade)
@@ -131,7 +131,7 @@ void DataSetPackage::deleteDataSet()
 	_dataSet = nullptr;
 	_undoStack->clear();
 	
-	emit dataSetQChanged();
+	emit DataSetChanged();
 }
 
 void DataSetPackage::connectDataSet()
@@ -139,17 +139,17 @@ void DataSetPackage::connectDataSet()
 	if(!_dataSet)
 		return;
 	
-	connect(_dataSet, &DataSetQ::runFilter,				this, &DataSetPackage::runFilter			);
-	connect(_dataSet, &DataSetQ::showWarning,			this, &DataSetPackage::showWarning			);
-	connect(_dataSet, &DataSetQ::manualEditMade,		this, &DataSetPackage::setManualEdits		);
-	connect(_dataSet, &DataSetQ::datasetChanged,		this, &DataSetPackage::datasetChanged		);
-	connect(_dataSet, &DataSetQ::labelsReordered,		this, &DataSetPackage::labelsReordered		);
-	connect(_dataSet, &DataSetQ::columnTypeChanged,		this, &DataSetPackage::columnDataTypeChanged);
-	connect(_dataSet, &DataSetQ::columnsBeingRemoved,	this, &DataSetPackage::columnsBeingRemoved	);
-	connect(_dataSet, &DataSetQ::labelFilterChanged,	this, &DataSetPackage::labelFilterChanged	);
-	connect(_dataSet, &DataSetQ::somethingModified,		this, &DataSetPackage::setModified			);
+	connect(_dataSet, &DataSet::runFilter,				this, &DataSetPackage::runFilter			);
+	connect(_dataSet, &DataSet::showWarning,			this, &DataSetPackage::showWarning			);
+	connect(_dataSet, &DataSet::manualEditMade,		this, &DataSetPackage::setManualEdits		);
+	connect(_dataSet, &DataSet::datasetChanged,		this, &DataSetPackage::datasetChanged		);
+	connect(_dataSet, &DataSet::labelsReordered,		this, &DataSetPackage::labelsReordered		);
+	connect(_dataSet, &DataSet::columnTypeChanged,		this, &DataSetPackage::columnDataTypeChanged);
+	connect(_dataSet, &DataSet::columnsBeingRemoved,	this, &DataSetPackage::columnsBeingRemoved	);
+	connect(_dataSet, &DataSet::labelFilterChanged,	this, &DataSetPackage::labelFilterChanged	);
+	connect(_dataSet, &DataSet::somethingModified,		this, &DataSetPackage::setModified			);
 	
-	emit dataSetQChanged();
+	emit DataSetChanged();
 }
 
 

@@ -2,6 +2,8 @@
 #include "column.h"
 #include <cassert>
 #include "timers.h"
+#include "qutils.h"
+#include "dataenums.h"
 #include "columnutils.h"
 #include "databaseinterface.h"
 
@@ -300,3 +302,49 @@ std::string Label::str() const
 	return "Label of column '" + _column->name() + "' has display: '" + label() + "' for value " + std::to_string(intsId()) + ", order " + std::to_string(order()) + " and " + ( isEmptyValue() ? "considers itself to be " : "is not ") + "a missing value!";
 }
 
+
+QHash<int, QByteArray> Label::roleNames() const
+{
+	static bool						set = false;
+	static QHash<int, QByteArray> roles = QAbstractTableModel::roleNames();
+
+	if(!set)
+	{
+		for(const auto & enumString : dataPkgRolesToStringMap())
+			roles[int(enumString.first)] = QString::fromStdString(enumString.second).toUtf8();
+
+		set = true;
+	}
+
+	return roles;
+}
+
+int Label::rowCount(const QModelIndex &parent) const
+{
+	return parent.isValid() ? 0 : 1;
+}
+
+int Label::columnCount(const QModelIndex &parent) const
+{
+	return parent.isValid() ? 0 : 1;
+}
+
+QVariant Label::data(const QModelIndex &index, int role) const
+{
+	if(!index.isValid())
+		return QVariant();
+	
+	
+	if(index.row() >= rowCount() || index.column() >= columnCount())
+		return QVariant(); // if there is no data then it doesn't matter what role we play
+	
+	switch(role)
+	{
+	case Qt::DisplayRole:									
+	case int(dataPkgRoles::label):							return tq(label());
+	case int(dataPkgRoles::value):							return tq(originalValueAsString());
+	case int(dataPkgRoles::filter):							return filterAllows();
+	}
+	
+	return QVariant();
+}

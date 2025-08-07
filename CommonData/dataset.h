@@ -11,6 +11,17 @@ class DataSet : public DataSetBaseNode
 {
 	Q_OBJECT
 	
+	//Would be nice to have EmptyValuesQ also and make it available as a property here
+	Q_PROPERTY(QString	description				READ descriptionQ			WRITE setDescriptionQ		NOTIFY descriptionChanged			)
+	Q_PROPERTY(QString	dataFile				READ dataFileQ				WRITE setDataFileQ			NOTIFY dataFileChanged				)
+	Q_PROPERTY(QString	databaseJson			READ databaseJsonQ			WRITE setDatabaseJsonQ		NOTIFY databaseJsonChanged			)
+	Q_PROPERTY(bool		dataFileSynch			READ dataFileSynchQ			WRITE setDataFileSynchQ		NOTIFY dataFileSynchChanged			)
+	Q_PROPERTY(long		dataFileTimestamp		READ dataFileTimestamp		WRITE setDataTimestamp		NOTIFY dataTimestampChanged			)
+
+	Q_PROPERTY(int		columnsFilteredCount	READ columnsFilteredCount								NOTIFY columnsFilteredCountChanged	)
+	
+	friend Column;
+	
 public:
 	typedef 	std::map<std::string,columnType> colTypeMap;
 	
@@ -29,14 +40,25 @@ public:
 			Column		*	operator[](	const std::string &	columnName)		{ return column(columnName); }
 	
 			int				id()					const { return _dataSetID;				}
-			int				columnCount()			const ;
-			int				rowCount()				const ;
 			bool			dataFileSynch()			const { return _dataFileSynch;			}
 	const	std::string &	dataFilePath()			const { return _dataFilePath;			}
 			int				dataFileTimestamp()		const { return _dataFileTimestamp;		}
 	const	std::string &	databaseJson()			const { return _databaseJson;			}
 			bool			writeBatchedToDB()		const { return _writeBatchedToDBDepth;		}
 			void			batchColumnHadChange(Column *col);
+			
+	QHash<int, QByteArray>	roleNames()																						const	override;
+			int				rowCount(		const QModelIndex &parent = QModelIndex())										const	override;
+			int				columnCount(	const QModelIndex &parent = QModelIndex())										const	override;
+			QVariant		data(			const QModelIndex &index, int role = Qt::DisplayRole)							const	override;
+			bool			setData(		const QModelIndex &index, const QVariant &value, int role)								override;
+			QVariant		headerData(		int section, Qt::Orientation orientation, int role = Qt::DisplayRole )			const	override;
+			Qt::ItemFlags	flags(			const QModelIndex &index)														const	override;
+			
+			bool			insertRows(		int row,		int count, const QModelIndex & aparent = QModelIndex())					override;
+			bool			insertColumns(	int column,		int count, const QModelIndex & aparent = QModelIndex())					override;
+			bool			removeRows(		int row,		int count, const QModelIndex & aparent = QModelIndex())					override;
+			bool			removeColumns(	int column,		int count, const QModelIndex & aparent = QModelIndex())					override;
 
 			int				columnsFilteredCount()	const;
 
@@ -59,6 +81,33 @@ public:
 			void			columnsReorder(			stringvec		order	); ///< Expects a sane order vector, with or without computed columns
 
 			bool			allColumnsPassFilter()					const;
+			
+			std::string		freeNewColumnName(size_t startHere)																const;
+			bool			isColumnNameFree(const std::string & name)														const;
+			
+			QString			descriptionQ()		const;
+			QString			dataFileQ()			const;
+			QString			databaseJsonQ()		const;
+			bool			dataFileSynchQ()	const;
+			long			dataTimestamp()		const;
+			
+			
+			
+			void			setDescriptionQ(	const QString &	newDescription);
+			void			setDataFileQ(		const QString &	newDataFile);
+			void			setDatabaseJsonQ(	const QString &	newDatabaseJson);
+			void			setDataFileSynchQ(	bool			newDataFileSynch);
+			
+			Column *		connectNewColumn(Column *newColumn);
+			Filter *		connectNewFilter(Filter *newFilter);
+
+
+			bool			dataFileCanHaveLabels() const;
+			void			resetAllFilters();
+
+			void			resetFilterCounters();
+			void			resetVariableTypes();
+			
 
 			size_t			getMaximumColumnWidthInCharacters(size_t columnIndex) const;
 			stringvec		getColumnNames();
@@ -91,6 +140,42 @@ public:
 			void					setDescription(				const std::string& desc);
 			void					updateLabelsPostLocaleChange();
 
+signals:	//These should all still be connected to DataSetPackage or such
+			void				manualEditMade(); 
+			void				datasetChanged(				QStringList				changedColumns,
+															QStringList				missingColumns,
+															QMap<QString, QString>	changeNameColumns,
+															bool					rowCountChanged,
+															bool					hasNewColumns); 
+			void				labelsReordered(			QString columnName);
+			void				columnTypeChanged(			QString columnName);
+			void				labelFilterChanged();
+			void				runFilter();
+			void				allFiltersReset();
+			void				showWarning(						QString title, QString msg);
+			void				somethingModified();
+			void				columnsBeingRemoved(				int columnIndex, int count);
+			
+			void				descriptionChanged();
+			void				dataFileChanged();
+			void				databaseJsonChanged();
+			void				dataFileSynchChanged();
+			void				dataTimestampChanged();
+			void				columnsFilteredCountChanged();
+			void				rowCountChanged();
+			void				refreshAllAnalyses();
+			
+			bool				dataMode() const; //Needs to be connected to ribbonmodel or something!
+
+public slots:
+			void				refresh()	{ beginResetModel(); endResetModel(); }
+			void				handleColumnChanged(		Column * column);
+			void				handleLabelsReordered(		Column * column);
+			void				handleColumnTypeChanged(	Column * column);
+			void				handleColumnsAboutToBeRemoved(const QModelIndex &parent, int first, int last) { emit columnsBeingRemoved(first, (last-first)+1); }
+
+			bool				setColumnTypes(intset columnIndexes, columnType newColumnType);
+			
 
 public:
 		Filter *	createFilter(const std::string & name, bool createIfMissing = true) { return _createFilter(name, createIfMissing); }
@@ -105,13 +190,22 @@ private:
 			void					upgrade019To095();
 			void					setEmptyValuesJsonOldStuff(	const Json::Value & emptyValues);
 
-protected:
-	std::function<void()>		_descriptionChanged;
-	std::function<void()>		_dataFilePathChanged;
-	std::function<void()>		_dataTimestampChanged;
-	std::function<void()>		_dataSynchChanged;
-	std::function<void()>		_databaseJsonChanged;
 			
+private slots:
+			void				handleDataSetChanged(	QStringList				changedColumns,
+														QStringList				missingColumns,
+														QMap<QString, QString>	changeNameColumns,
+														bool					rowCountChanged,
+														bool					hasNewColumns);
+
+			
+protected:
+	QList<QVariant>				getColumnValuesAsDoubleList(int columnIndex)													const;
+	bool						getRowFilter(int row)																			const;
+	QVariant					getDataSetViewLines(bool up, bool left, bool down, bool right)									const;
+	bool						getColumnInDragNDropShownFilter(int columnIndex)												const;
+	bool						getColumnInDragNDropShownFilter(Column * column)												const;
+		
 private:
 	Columns						_columns;
 	Filter					*	_filter					= nullptr;

@@ -21,7 +21,7 @@
 
 #include <QCryptographicHash>
 #include "tempfiles.h"
-#include "utilities/qutils.h"
+#include "qutils.h"
 #include "onlinedataconnection.h"
 #include "onlinedatanodeosf.h"
 #include "onlineusernodeosf.h"
