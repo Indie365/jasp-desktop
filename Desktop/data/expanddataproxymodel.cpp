@@ -1,5 +1,6 @@
 #include "expanddataproxymodel.h"
 #include "datasettablemodel.h"
+#include "data/datasetpackageenums.h"
 
 ExpandDataProxyModel::ExpandDataProxyModel(QObject *parent)
 	: QAbstractItemModel{parent}

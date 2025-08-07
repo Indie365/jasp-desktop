@@ -261,30 +261,30 @@ int DataSetPackage::filteredOut(size_t col) const
 	return filteredOut;
 }
 
-Qt::ItemFlags DataSetPackage::flags(const QModelIndex &index) const
-{
-	const auto *	node		= indexPointerToNode(index);
-	bool			isDataNode	= node && (node->nodeType() == dataSetBaseNodeType::data || node->nodeType() == dataSetBaseNodeType::column),
-					isEditable	= !isDataNode || (_dataMode && !isColumnComputed(index.column()));
-
-	return Qt::ItemIsSelectable | Qt::ItemIsEnabled | (isEditable ? Qt::ItemIsEditable : Qt::NoItemFlags);
-}
-
-QHash<int, QByteArray> DataSetPackage::roleNames() const
-{
-	static bool						set = false;
-	static QHash<int, QByteArray> roles = QAbstractItemModel::roleNames ();
-
-	if(!set)
-	{
-		for(const auto & enumString : dataPkgRolesToStringMap())
-			roles[int(enumString.first)] = QString::fromStdString(enumString.second).toUtf8();
-
-		set = true;
-	}
-
-	return roles;
-}
+//Qt::ItemFlags DataSetPackage::flags(const QModelIndex &index) const
+//{
+//	const auto *	node		= indexPointerToNode(index);
+//	bool			isDataNode	= node && (node->nodeType() == dataSetBaseNodeType::data || node->nodeType() == dataSetBaseNodeType::column),
+//					isEditable	= !isDataNode || (_dataMode && !isColumnComputed(index.column()));
+//
+//	return Qt::ItemIsSelectable | Qt::ItemIsEnabled | (isEditable ? Qt::ItemIsEditable : Qt::NoItemFlags);
+//}
+//
+//QHash<int, QByteArray> DataSetPackage::roleNames() const
+//{
+//	static bool						set = false;
+//	static QHash<int, QByteArray> roles = QAbstractItemModel::roleNames ();
+//
+//	if(!set)
+//	{
+//		for(const auto & enumString : dataPkgRolesToStringMap())
+//			roles[int(enumString.first)] = QString::fromStdString(enumString.second).toUtf8();
+//
+//		set = true;
+//	}
+//
+//	return roles;
+//}
 
 void DataSetPackage::setModified(bool value)
 {

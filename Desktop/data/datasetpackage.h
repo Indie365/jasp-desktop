@@ -235,7 +235,6 @@ public:
 				void						checkComputedColumnDependenciesForAnalysis(	Analysis * analysis);
 				stringset					columnsCreatedByAnalysis(					Analysis * analysis);
 				std::string					freeNewColumnName(size_t startHere);
-				void						dbDelete();
 				void						resetVariableTypes();
 
 signals:

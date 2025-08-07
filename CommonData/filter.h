@@ -27,11 +27,11 @@ class DatabaseInterface;
 class Filter : public DataSetBaseNode
 {
 	friend DataSet;
-protected:
-	Filter(DataSet * data); ///< Dont use directly! Use DataSet::_createFilter
-	Filter(DataSet * data, const std::string & name, bool createIfMissing = true); ///< Dont use directly! Use DataSet::_createFilter
 
 public:
+	Filter(DataSet * data);
+	Filter(DataSet * data, const std::string & name, bool createIfMissing = true);
+
 	DataSet					*	data()				const { return _data;					}
 	int							id()				const { return _id;						}
 	const std::string		&	name()				const { return _name;					}

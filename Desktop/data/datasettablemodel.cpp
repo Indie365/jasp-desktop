@@ -61,24 +61,24 @@ bool DataSetTableModel::filterAcceptsRow(int source_row, const QModelIndex & sou
 
 QString DataSetTableModel::columnName(int column) const
 {
-	int pkgColIndex = data(index(0, column), int(DataSetPackage::specialRoles::columnPkgIndex)).toInt();
+	int pkgColIndex = data(index(0, column), int(dataPkgRoles::columnPkgIndex)).toInt();
 	return	DataSetPackage::pkg()->data(
 				DataSetPackage::pkg()->index(0, pkgColIndex, DataSetPackage::pkg()->indexForSubNode(node())),
-				int(DataSetPackage::specialRoles::name)
+				int(dataPkgRoles::name)
 			).toString();
 }
 
 void DataSetTableModel::setColumnName(int col, QString name)
 {
-	setData(index(0, col), name, int(DataSetPackage::specialRoles::name));
+	setData(index(0, col), name, int(dataPkgRoles::name));
 }
 
 bool DataSetTableModel::columnUsedInEasyFilter(int column) const
 {
-	int pkgColIndex = data(index(0, column), int(DataSetPackage::specialRoles::columnPkgIndex)).toInt();
+	int pkgColIndex = data(index(0, column), int(dataPkgRoles::columnPkgIndex)).toInt();
 	return	DataSetPackage::pkg()->data(
 				DataSetPackage::pkg()->index(0, pkgColIndex, DataSetPackage::pkg()->indexForSubNode(node())),
-				int(DataSetPackage::specialRoles::inEasyFilter)
+				int(dataPkgRoles::inEasyFilter)
 			).toBool();
 }
 

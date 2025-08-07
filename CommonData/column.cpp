@@ -674,7 +674,7 @@ bool Column::overwriteDataAndType(stringvec colData, columnType colType)
 	
 	if(computeFilter() != "")
 	{
-		Filter theFilter(data(), computeFilter(), false);
+		Filter  theFilter(data(), computeFilter(), false);
 		
 		const boolvec & filtered = theFilter.filtered();
 		stringvec		newData;
@@ -682,18 +682,18 @@ bool Column::overwriteDataAndType(stringvec colData, columnType colType)
 		
 		for(size_t iFilter=0, iData=0; iFilter < filtered.size() && iData < colData.size(); iFilter++)
 			newData.push_back(filtered[iFilter] ? colData[iData++] : "");
-	}
-	else
-	{
-            if(colData.size() == data()->shownFilter()->filteredRowCount())
-		{
-                const boolvec & filtered = data()->shownFilter()->filtered();
-			stringvec		newData;
-							newData	 . reserve(filtered.size());
-			
+				
 		colData = newData;
 	}
-	
+	else if(colData.size() == data()->shownFilter()->filteredRowCount())
+	{
+		const boolvec & filtered = data()->shownFilter()->filtered();
+		stringvec		newData;
+						newData	 . reserve(filtered.size());
+						
+		
+		colData = newData;
+	}
 	
 	//Now to make sure that the colData is neither bigger nor smaller than the dataset:
 	colData.resize(data()->rowCount()); //Either add blanks rows add end or drop superfluous data

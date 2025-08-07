@@ -490,7 +490,7 @@ SetLabelCommand::SetLabelCommand(QAbstractItemModel *model, int labelIndex, QStr
 void SetLabelCommand::redo()
 {
     UndoModelCommandSingleColumn::redo(); //Makes sure we select the right column first
-	_model->setData(_model->index(_labelIndex, 0), _newLabel, int(DataSetPackage::specialRoles::label));
+	_model->setData(_model->index(_labelIndex, 0), _newLabel, int(dataPkgRoles::label));
 
 	_columnModel->setLabelMaxWidth();
 }
@@ -514,7 +514,7 @@ SetLabelOriginalValueCommand::SetLabelOriginalValueCommand(QAbstractItemModel *m
 void SetLabelOriginalValueCommand::redo()
 {
     UndoModelCommandSingleColumn::redo(); //Makes sure we select the right column first
-	_model->setData(_model->index(_labelIndex, 0), _newOriginalValue, int(DataSetPackage::specialRoles::value));
+	_model->setData(_model->index(_labelIndex, 0), _newOriginalValue, int(dataPkgRoles::value));
 	_columnModel->setLabelMaxWidth();
 }
 

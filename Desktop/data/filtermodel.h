@@ -17,10 +17,6 @@ class FilterModel : public QObject
 	Q_PROPERTY( QVariantList filterDropDownList READ filterDropDownList NOTIFY filterDropDownListChanged)
 
 public:
-	explicit					FilterModel(labelFilterGenerator * labelfilterGenerator);
-	
-
-public:
 	explicit					FilterModel(QObject * parent = nullptr);
 
 				FilterQ		*	filter()				const;
@@ -38,6 +34,9 @@ public:
 
 	Q_INVOKABLE bool			isJustGeneratedFilter() const;
 				void			runFilter();
+				
+signals:
+				void			filterDropDownListChanged();
 
 public slots:
 	void applyConstructorJson(	QString constructorJson);

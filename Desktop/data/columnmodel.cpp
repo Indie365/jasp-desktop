@@ -389,7 +389,7 @@ std::vector<size_t> ColumnModel::getSortedSelection() const
 	std::map<QString, size_t> mapValueToRow;
 
 	for(size_t r=0; r<size_t(rowCount()); r++)
-		mapValueToRow[data(index(r, 0), int(DataSetPackage::specialRoles::value)).toString()] = r;
+		mapValueToRow[data(index(r, 0), int(dataPkgRoles::value)).toString()] = r;
 
 	std::vector<size_t> out;
 
@@ -469,12 +469,12 @@ void ColumnModel::toggleAutoSortByValues()
 
 bool ColumnModel::setData(const QModelIndex & index, const QVariant & value, int role)
 {
-	if(role == int(DataSetPackage::specialRoles::selected))
+	if(role == int(dataPkgRoles::selected))
 		return false;
 
 	bool result = DataSetTableProxy::setData(index, value, role);
 
-	if (!_editing && (role == Qt::EditRole || role == int(DataSetPackage::specialRoles::filter)))
+	if (!_editing && (role == Qt::EditRole || role == int(dataPkgRoles::filter)))
 		setSelected(index.row(), 0);
 
 	return result;
@@ -482,13 +482,13 @@ bool ColumnModel::setData(const QModelIndex & index, const QVariant & value, int
 
 QVariant ColumnModel::data(	const QModelIndex & index, int role) const
 {
-	if(role == int(DataSetPackage::specialRoles::selected))
+	if(role == int(dataPkgRoles::selected))
 	{
-		bool s = _selected.count(data(index, int(DataSetPackage::specialRoles::value)).toString()) > 0;
+		bool s = _selected.count(data(index, int(dataPkgRoles::value)).toString()) > 0;
 		return s;
 	}
 
-	return DataSetTableProxy::data(index, role > 0 ? role : int(DataSetPackage::specialRoles::label));
+	return DataSetTableProxy::data(index, role > 0 ? role : int(dataPkgRoles::label));
 }
 
 void ColumnModel::filteredOutChangedHandler(int c)
@@ -612,8 +612,8 @@ QVariant ColumnModel::headerData(int section, Qt::Orientation orientation, int r
 
 	switch(role)
 	{
-	case int(DataSetPackage::specialRoles::columnWidthFallback):	return _rowWidth;
-	case int(DataSetPackage::specialRoles::maxRowHeaderString):		return "";
+	case int(dataPkgRoles::columnWidthFallback):	return _rowWidth;
+	case int(dataPkgRoles::maxRowHeaderString):		return "";
 	case Qt::DisplayRole:											return QVariant(section);
 	case Qt::TextAlignmentRole:										return QVariant(Qt::AlignCenter);
 	}
@@ -728,7 +728,7 @@ void ColumnModel::removeAllSelected()
 	QMap<QString, size_t> mapValueToRow;
 
 	for(size_t r=0; r<size_t(rowCount()); r++)
-		mapValueToRow[data(index(r, 0), int(DataSetPackage::specialRoles::value)).toString()] = r;
+		mapValueToRow[data(index(r, 0), int(dataPkgRoles::value)).toString()] = r;
 
 	QVector<QString> selectedValues;
 	for (const QString& s : _selected)
@@ -741,7 +741,7 @@ void ColumnModel::removeAllSelected()
 		if (mapValueToRow.contains(selectedValue))
 		{
 			int selectedRow = int(mapValueToRow[selectedValue]);
-            emit dataChanged(ColumnModel::index(selectedRow, 0), ColumnModel::index(selectedRow, 0), {int(DataSetPackage::specialRoles::selected)});
+            emit dataChanged(ColumnModel::index(selectedRow, 0), ColumnModel::index(selectedRow, 0), {int(dataPkgRoles::selected)});
 		}
 	}
 }
@@ -754,26 +754,26 @@ void ColumnModel::setSelected(int row, int modifier)
 		int end = start == _lastSelected ? row : _lastSelected;
 		for (int i = start; i <= end; i++)
 		{
-			QString rowValue = data(index(i, 0), int(DataSetPackage::specialRoles::value)).toString();
+			QString rowValue = data(index(i, 0), int(dataPkgRoles::value)).toString();
 			_selected.insert(rowValue);
-            emit dataChanged(ColumnModel::index(i, 0), ColumnModel::index(i, 0), {int(DataSetPackage::specialRoles::selected)});
+            emit dataChanged(ColumnModel::index(i, 0), ColumnModel::index(i, 0), {int(dataPkgRoles::selected)});
 		}
 	}
 	else if (modifier & Qt::ControlModifier)
 	{
-		QString rowValue = data(index(row, 0), int(DataSetPackage::specialRoles::value)).toString();
+		QString rowValue = data(index(row, 0), int(dataPkgRoles::value)).toString();
 		_selected.insert(rowValue);
-        emit dataChanged(ColumnModel::index(row, 0), ColumnModel::index(row, 0), {int(DataSetPackage::specialRoles::selected)});
+        emit dataChanged(ColumnModel::index(row, 0), ColumnModel::index(row, 0), {int(dataPkgRoles::selected)});
 	}
 	else
 	{
-		QString rowValue = data(index(row, 0), int(DataSetPackage::specialRoles::value)).toString();
+		QString rowValue = data(index(row, 0), int(dataPkgRoles::value)).toString();
 		bool disableCurrent = _selected.count(rowValue) > 0;
 		removeAllSelected();
 		
 		if (!disableCurrent)	_selected.insert(rowValue);
 		else					_selected.erase(rowValue);
-        emit dataChanged(ColumnModel::index(row, 0), ColumnModel::index(row, 0), {int(DataSetPackage::specialRoles::selected)});
+        emit dataChanged(ColumnModel::index(row, 0), ColumnModel::index(row, 0), {int(dataPkgRoles::selected)});
 	}
 	
 	_lastSelected = row;
@@ -784,14 +784,14 @@ void ColumnModel::unselectAll()
 {
 	_selected.clear();
 	_lastSelected = -1;
-	refresh(); //emit dataChanged(ColumnModel::index(0, 0), ColumnModel::index(rowCount(), 0), {int(DataSetPackage::specialRoles::selected)});
+	refresh(); //emit dataChanged(ColumnModel::index(0, 0), ColumnModel::index(rowCount(), 0), {int(dataPkgRoles::selected)});
 }
 
 bool ColumnModel::setChecked(int rowIndex, bool checked)
 {
 	JASPTIMER_SCOPE(ColumnModel::setChecked);
 	
-	if(_beingRefreshed || checked == data(index(rowIndex,0), int(DataSetPackage::specialRoles::filter)).toBool())
+	if(_beingRefreshed || checked == data(index(rowIndex,0), int(dataPkgRoles::filter)).toBool())
 		return true; //Its already that value
 	
 	setSelected(rowIndex, true);
@@ -800,14 +800,14 @@ bool ColumnModel::setChecked(int rowIndex, bool checked)
 	_undoStack->pushCommand(new FilterLabelCommand(this, rowIndex, checked));
 	_editing = false;
 	
-	return data(index(rowIndex, 0), int(DataSetPackage::specialRoles::filter)).toBool() == checked;
+	return data(index(rowIndex, 0), int(dataPkgRoles::filter)).toBool() == checked;
 }
 
 void ColumnModel::setValue(int rowIndex, const QString &value)
 {
 	JASPTIMER_SCOPE(ColumnModel::setValue);
 	
-	QString originalValue = data(index(rowIndex,0), int(DataSetPackage::specialRoles::value)).toString();
+	QString originalValue = data(index(rowIndex,0), int(dataPkgRoles::value)).toString();
 	
 	if(_beingRefreshed || value == originalValue)
 		return; //Its already that value
@@ -821,7 +821,7 @@ void ColumnModel::setLabel(int rowIndex, QString label)
 {
 	JASPTIMER_SCOPE(ColumnModel::setLabel);
 	
-	QString originalLabel = data(index(rowIndex,0), int(DataSetPackage::specialRoles::label)).toString();
+	QString originalLabel = data(index(rowIndex,0), int(dataPkgRoles::label)).toString();
 	
 	if(_beingRefreshed || label == originalLabel)
 		return; //Its already that value

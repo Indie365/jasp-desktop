@@ -143,8 +143,8 @@ void DataSetView::_copy(QPoint where, bool clear)
 			for(size_t r=minIdx.y(); r<=maxIdx.y(); r++)
 			{
 				QModelIndex expandedIndex = _expandedModel->index(r, c);
-				vals.push_back(_expandedModel->data(expandedIndex, int(DataSetPackage::specialRoles::value)).toString());
-				labs.push_back(_expandedModel->data(expandedIndex, int(DataSetPackage::specialRoles::label)).toString());
+				vals.push_back(_expandedModel->data(expandedIndex, int(dataPkgRoles::value)).toString());
+				labs.push_back(_expandedModel->data(expandedIndex, int(dataPkgRoles::label)).toString());
 			}
 
 			_lastJaspCopyValues	.push_back(vals);
