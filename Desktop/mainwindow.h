@@ -251,7 +251,7 @@ signals:
 	void contactTextChanged();
 	void resizeData(int row, int col);
 	void qmlLoadedChanged();
-
+	void resetVariableTypes();
 	void hadFatalErrorChanged();
 	
 private slots:

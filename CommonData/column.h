@@ -257,10 +257,11 @@ public:
 			
 	static	void					setAutoSortByValuesByDefault(bool autoSort);
 	static	bool					autoSortByValuesByDefault();
+			void					resetFilterAllows();
+			int						filteredOut() const;
 	
 protected:
 			boolvec					getFilterAllows() const;
-			void					resetFilterAllows();
 			Label *					connectNewLabel(Label *newLabel);
 	
 			void					_checkForDependencyLoop(stringset foundNames, std::list<std::string> loopList);
@@ -281,7 +282,7 @@ signals:
 			void					manualEditMade();
 			void					dataSetShouldRefresh();
 			void					columnChanged(		const Column * column);
-			void					columnTypeChanged(	const Column * column);
+			void					columnTypeChanged(	const Column * column) const;
 			void					labelsReordered(	const Column * column);
 			void					labelFilterChanged();
 			void					runFilter();

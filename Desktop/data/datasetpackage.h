@@ -26,7 +26,7 @@
 #include <QFileInfo>
 #include <json/json.h>
 #include "undostack.h"
-#include "models/DataSet.h"
+#include "dataset.h"
 #include "databaseinterface.h"
 #include <QSortFilterProxyModel>
 
@@ -214,8 +214,7 @@ public:
 				Json::Value					serializeColumn(					const std::string & columnName)					const;
 				void						deserializeColumn(					const std::string & columnName, const Json::Value& col);
 
-				void						resetFilterAllows(					size_t				columnIndex);
-				int							filteredOut(						size_t				columnIndex)				const;
+				
 				bool						labelNeedsFilter(					size_t				columnIndex)				const;
 				void						labelMoveRows(						size_t				columnIndex, std::vector<qsizetype> rows, bool up);
 				void						labelReverse(						size_t				columnIndex);

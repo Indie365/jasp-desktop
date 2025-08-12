@@ -501,14 +501,12 @@ void ColumnModel::filteredOutChangedHandler(int c)
 
 int ColumnModel::filteredOut() const
 {
-	this should obviously just be taken straight from the Column
-	return DataSetPackage::pkg()->filteredOut(chosenColumn());
+	return chosenColumn()->filteredOut();
 }
 
 void ColumnModel::resetFilterAllows()
 {
-	this should obviously just be done straight through the Column
-	DataSetPackage::pkg()->resetFilterAllows(chosenColumn());
+	chosenColumn()->resetFilterAllows();
 }
 
 void ColumnModel::setVisible(bool visible)

@@ -85,7 +85,7 @@ void DataSetPackage::createDataSet()
 	connectDataSet();
 	setDefaultWorkspaceEmptyValues();
 	
-	_dataSet->shownFilter()->setRFilter(FilterModel::defaultRFilter());
+	_dataSet->shownFilter()->setRFilter(Filter::defaultRFilter());
 	
 	 
 }
@@ -242,23 +242,10 @@ void DataSetPackage::generateEmptyData()
 	setSynchingExternally(false);
 }
 
-int DataSetPackage::filteredOut(size_t col) const
+void DataSetPackage::onDataModeChanged(bool dataMode)
 {
-	if(!_dataSet || int(col) >= dataColumnCount())
-		return 0; //or -1?
-
-	const Column * column = _dataSet->column(col);
-	if(!column)
-		return 0;
-
-	const Labels &	labels		= column->labels();
-	int			filteredOut = 0;
-
-	for(const Label * label : labels)
-		if(!label->filterAllows())
-			filteredOut++;
-
-	return filteredOut;
+	if(dataSet())
+		dataSet()->setDataMode(dataMode);
 }
 
 //Qt::ItemFlags DataSetPackage::flags(const QModelIndex &index) const
@@ -598,7 +585,7 @@ int DataSetPackage::orderByValueByDefault()
 void DataSetPackage::resetVariableTypes()
 {
 	if(_dataSet)
-		_dataSet->resetVariableTypes();
+		_dataSet->resetVariableTypes(PreferencesModel::prefs()->thresholdScale());
 }
 
 bool DataSetPackage::initColumnWithStrings(QVariant colID, const std::string & newName, const stringvec &values, const stringvec & labels, const std::string & title, columnType desiredType, const stringset & emptyValues)

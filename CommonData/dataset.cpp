@@ -1166,17 +1166,17 @@ bool DataSet::removeColumns(int column, int count, const QModelIndex &aparent)
 	return true;
 }
 
-void DataSet::handleColumnChanged(Column *column)
+void DataSet::handleColumnChanged(const Column *column)
 {
 	emit datasetChanged(tq(stringvec({column->name()})), {}, {}, false, false);
 }
 
-void DataSet::handleLabelsReordered(Column *column)
+void DataSet::handleLabelsReordered(const Column *column)
 {
 	emit labelsReordered(tq(column->name()));
 }
 
-void DataSet::handleColumnTypeChanged(Column *column)
+void DataSet::handleColumnTypeChanged(const Column *column)
 {
 	emit columnTypeChanged(tq(column->name()));
 }
@@ -1275,30 +1275,6 @@ void DataSet::resetAllFilters()
 	//this is only used in conjunction with a reset so dont do: emit headerDataChanged(Qt::Horizontal, 0, columnCount());
 }
 
-void DataSet::resetFilterAllows(size_t columnIndex)
-{
-	column(columnIndex)->resetFilter();
-	resetFilterCounters();
-
-	emit labelFilterChanged();
-
-	refresh();
-
-	emit filteredOutChanged(columnIndex);
-}
-
-
-int DataSet::columnsFilteredCount() const
-{
-	int colsFiltered = 0;
-
-	for(Column * col : columns())
-		if(col->hasLabelFilter())
-			colsFiltered++;
-
-	return colsFiltered;
-}
-
 void DataSet::resetFilterCounters()
 {
 	for(Column * col : columns())
@@ -1331,21 +1307,21 @@ bool DataSet::setColumnTypes(intset columnIndexes, columnType newColumnType)
 	}
 
 	if(somethingChanged)
-		refreshWithDelay();
+		refresh();
 
 	return somethingChanged;
 }
 
-void DataSet::resetVariableTypes()
+void DataSet::resetVariableTypes(int thresholdScale)
 {
-	for (Column * col : _dataSet->columns())
+	for (Column * col : columns())
 	{
-		columnType guessedType = col->resetValues(PreferencesModel::prefs()->thresholdScale());
+		columnType guessedType = col->resetValues(thresholdScale);
 
 		if(guessedType != col->type() && col->changeType(guessedType) == columnTypeChangeResult::changed)
 		{
-			emit columnDataTypeChanged(tq(col->name()));
-			refreshWithDelay();
+			emit columnTypeChanged(tq(col->name()));
+			refresh();
 		}
 	}
 }

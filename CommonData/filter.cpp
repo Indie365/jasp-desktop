@@ -364,18 +364,33 @@ QVariant Filter::data(const QModelIndex &index, int role) const
 	return QVariant();
 }
 
-const char * Filter::defaultRFilter()
+const QString & Filter::defaultRFilter()
 {
-	static std::string defaultFilter;
+	static QString defaultFilter;
 
-	const std::string forceTranslatedStuffToAlwaysBeAComment =
+	const QString forceTranslatedStuffToAlwaysBeAComment =
 		tr(
 			"Above you see the code that JASP generates for both value filtering and the drag&drop filter."					"\n"
 			"This default result is stored in 'generatedFilter' and can be replaced or combined with a custom filter."		"\n"
 			"To combine you can append clauses using '&': 'generatedFilter & customFilter & perhapsAnotherFilter'"			"\n"
-			"Click the (i) icon in the lower right corner for further help."												"\n").toStdString();
+			"Click the (i) icon in the lower right corner for further help."												"\n");
 
-	defaultFilter = "# " + stringUtils::replaceBy(forceTranslatedStuffToAlwaysBeAComment, "\n", "\n# ") + "\n\ngeneratedFilter";
+	defaultFilter = "# " + tq(stringUtils::replaceBy(fq(forceTranslatedStuffToAlwaysBeAComment), "\n", "\n# ") + "\n\ngeneratedFilter");
 
-	return defaultFilter.c_str();
+	return defaultFilter;
+}
+
+void Filter::setRFilterQ(const QString &newRFilter) { setRFilter(			fq(newRFilter));			}
+
+void Filter::setConstructorRQ(const QString &newConstructorR) { setGeneratedFilter(	fq(newConstructorR));		}
+
+void Filter::setGeneratedFilterQ(const QString &newGeneratedFilter) { setConstructorJson(	fq(newGeneratedFilter));	}
+
+void Filter::setConstructorJsonQ(const QString &newconstructorJson) { setConstructorR(		fq(newconstructorJson));	}
+
+void Filter::setFilterErrorMsgQ(const QString &newFilterErrorMsg) { setErrorMsg(			fq(newFilterErrorMsg));		}
+
+void Filter::setStatusBarText(const QString &newStatusBarText)
+{
+	_statusBarText  = newStatusBarText;
 }

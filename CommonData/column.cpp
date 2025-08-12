@@ -2470,10 +2470,6 @@ bool Column::setLabelDescription(int labelRow, const QString & newDescription)
 	JASPTIMER_SCOPE(Column::setLabelDescription);
 
 	Label		*	label	= labelByRow(labelRow);
-
-	if(labelDoubleDummy() == label)
-		label = replaceDoublesTillLabelsRowWithLabels(labelRow);
-
 	label->setDescription(newDescription.toStdString());
 
 	emit dataChanged(index(labelRow, 0),	index(labelRow, columnCount()), {int(dataPkgRoles::description), Qt::DisplayRole});
@@ -2488,12 +2484,6 @@ bool Column::setLabelDisplay(int labelRow, const QString &newLabel)
 	Label			*	label		= labelByRow(labelRow);
 	bool				aChange		= false,
 						setManual	= false;
-
-	if(labelDoubleDummy() == label)
-	{
-		label	= replaceDoublesTillLabelsRowWithLabels(labelRow);
-		aChange = true;
-	}
 
 	if(label->setLabel(fq(newLabel)))
 	{
@@ -2532,39 +2522,6 @@ bool Column::setLabelValue(int labelRow, const QString &newLabelValue)
 
 	if(	(aNumber =	ColumnUtils::getDoubleValue(newLabelValue.toStdString(), aDouble))	)	originalValue = aDouble;
 	if(				ColumnUtils::getIntValue(	newLabelValue.toStdString(), anInteger)	)	originalValue = anInteger;
-
-
-	if(labelDoubleDummy() == label)
-	{
-		int		replaceTill	= -1;
-		double	oldDouble	= labelsTempValueDouble(labelRow);
-
-		if(aNumber)
-		{
-			int newHasRow	= labelsDoubleValueIsTempLabelRow(aDouble);
-
-			if(!Utils::isEqual(aDouble, oldDouble))
-			{
-				assert(newHasRow != labelRow); //Because it shouldnt be the same after all
-				replaceTill = std::max(labelRow, newHasRow);
-			}
-
-			if(replaceTill < 0 && replaceDoubleLabelFromRowWithDouble(labelRow, aDouble))
-			{
-				emit columnChanged(this);
-				emit manualEditMade();
-				emit dataChanged(index(labelRow, 0),	index(labelRow, columnCount()), {int(dataPkgRoles::value), Qt::DisplayRole});
-				return true;
-			}
-		}
-
-		//if no a number then we will have to replace everything anyway because we wont be able to sort otherwise
-		if(replaceTill == -1 && autoSortByValue())
-				replaceTill = labelsTempCount();
-
-		label	= replaceDoublesTillLabelsRowWithLabels(replaceTill > -1 ? replaceTill : labelRow, oldDouble);
-		aChange = true;
-	}
 
 	{
 		// Here we will overwrite the original value with the new origval.
@@ -2608,9 +2565,6 @@ bool Column::setLabelAllowFilter(int labelRow, bool newAllowValue)
 	Label			*	label = labelByRow(labelRow);
 	bool	atLeastOneRemains = newAllowValue;
 
-	if(labelDoubleDummy() == label)
-		replaceDoublesTillLabelsRowWithLabels(labelRow);
-
 	if(!atLeastOneRemains) //Do not let the user uncheck every single one because that is useless, the user wants to uncheck row so lets see if there is another one left after that.
 		for(size_t i=0; i< labels().size(); i++)
 		{
@@ -2623,7 +2577,7 @@ bool Column::setLabelAllowFilter(int labelRow, bool newAllowValue)
 				return true;
 		}
 
-	atLeastOneRemains = atLeastOneRemains || labelsTempCount() > labels().size();
+	atLeastOneRemains = atLeastOneRemains || labelsNonEmptyCount() > labels().size();
 
 	if(atLeastOneRemains)
 	{
@@ -2642,11 +2596,6 @@ bool Column::setLabelAllowFilter(int labelRow, bool newAllowValue)
 		return false;
 }
 
-DataSet * Column::data() const
-{
-	return static_cast<DataSet*>(Column::data());
-}
-
 QList<QVariant> Column::getColumnValuesAsDoubleList()	const
 {
 	QList<QVariant> list;
@@ -2655,19 +2604,6 @@ QList<QVariant> Column::getColumnValuesAsDoubleList()	const
 		list.append(value);
 
 	return list;
-}
-
-Label * Column::connectNewLabel(Label * newLabel)
-{
-	connect(newLabel, &Label::manualEditMade,		this, &Column::manualEditMade);
-	connect(newLabel, &Label::labelFilterChanged,	this, &Column::labelFilterChanged);
-	
-	return newLabel;
-}
-
-Label * Column::_createLabel(const std::string &label, int value, bool filterAllows, const std::string &description, const Json::Value &originalValue, int order, int id)
-{
-	return connectNewLabel(new Label(this, label, value, filterAllows, description, originalValue, order, id));
 }
 
 std::string	Column::generateLabelFilter() const
@@ -2712,6 +2648,18 @@ void Column::resetFilterAllows()
 	nonFilteredCountersReset();
 
 	emit columnChanged(this);
+}
+
+int Column::filteredOut() const
+{
+
+	int			filteredOut = 0;
+
+	for(const Label * label : _labels)
+		if(!label->filterAllows() && !label->isEmptyValue())
+			filteredOut++;
+
+	return filteredOut;
 }
 
 

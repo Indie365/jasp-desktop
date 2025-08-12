@@ -62,7 +62,7 @@ void LabelFilterGenerator::regenerateGeneratedFilter()
 {
 	JASPTIMER_SCOPE(LabelFilterGenerator::regenerateGeneratedFilter);
 
-	_filter->setGeneratedFilter(tq(generateFilter()));
+	_filter->setGeneratedFilter(generateFilter());
 }
 
 

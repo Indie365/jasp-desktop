@@ -106,12 +106,15 @@ public:
 			void			resetAllFilters();
 
 			void			resetFilterCounters();
-			void			resetVariableTypes();
+			void			resetVariableTypes(int thresholdScale);
 			
 
 			size_t			getMaximumColumnWidthInCharacters(size_t columnIndex) const;
 			stringvec		getColumnNames();
 			colTypeMap		getColumnTypesMap();
+			
+			bool			dataMode()				const	{ return _dataMode; }
+			void			setDataMode(bool mode)			{ _dataMode = mode; }
 
 			void			setDataFile(		const std::string & dataFilePath);
 			void			setDataTimestamp(	long timestamp);
@@ -153,9 +156,7 @@ signals:	//These should all still be connected to DataSetPackage or such
 			void				runFilter();
 			void				allFiltersReset();
 			void				showWarning(						QString title, QString msg);
-			void				somethingModified();
 			void				columnsBeingRemoved(				int columnIndex, int count);
-			
 			void				descriptionChanged();
 			void				dataFileChanged();
 			void				databaseJsonChanged();
@@ -165,13 +166,13 @@ signals:	//These should all still be connected to DataSetPackage or such
 			void				rowCountChanged();
 			void				refreshAllAnalyses();
 			
-			bool				dataMode() const; //Needs to be connected to ribbonmodel or something!
+			
 
 public slots:
 			void				refresh()	{ beginResetModel(); endResetModel(); }
-			void				handleColumnChanged(		Column * column);
-			void				handleLabelsReordered(		Column * column);
-			void				handleColumnTypeChanged(	Column * column);
+			void				handleColumnChanged(		const Column * column);
+			void				handleLabelsReordered(		const Column * column);
+			void				handleColumnTypeChanged(	const Column * column);
 			void				handleColumnsAboutToBeRemoved(const QModelIndex &parent, int first, int last) { emit columnsBeingRemoved(first, (last-first)+1); }
 
 			bool				setColumnTypes(intset columnIndexes, columnType newColumnType);
@@ -218,7 +219,8 @@ private:
 	std::string					_dataFilePath,
 								_databaseJson;
 	
-	bool						_dataFileSynch			= false;
+	bool						_dataFileSynch			= false,
+								_dataMode				= false;
 	static stringset			_defaultEmptyvalues;	// Default empty values if workspace do not have its own empty values (used for backward compatibility)
 	std::string					_description;
 };

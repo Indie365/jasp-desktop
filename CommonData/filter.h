@@ -32,10 +32,10 @@ class Filter : public DataSetBaseNode
 	friend DataSet;
 	
 	Q_PROPERTY( QString name				READ nameQ											NOTIFY nameChanged				)
-	Q_PROPERTY( QString generatedFilter		READ generatedFilterQ	WRITE setGeneratedFilter	NOTIFY generatedFilterChanged	)
-	Q_PROPERTY( QString rFilter				READ rFilterQ			WRITE setRFilter			NOTIFY rFilterChanged			)
-	Q_PROPERTY( QString constructorJson		READ constructorJsonQ	WRITE setConstructorJson	NOTIFY constructorJsonChanged	)
-	Q_PROPERTY( QString constructorR		READ constructorRQ		WRITE setConstructorR		NOTIFY constructorRChanged		)
+	Q_PROPERTY( QString generatedFilter		READ generatedFilterQ	WRITE setGeneratedFilterQ	NOTIFY generatedFilterChanged	)
+	Q_PROPERTY( QString rFilter				READ rFilterQ			WRITE setRFilterQ			NOTIFY rFilterChanged			)
+	Q_PROPERTY( QString constructorJson		READ constructorJsonQ	WRITE setConstructorJsonQ	NOTIFY constructorJsonChanged	)
+	Q_PROPERTY( QString constructorR		READ constructorRQ		WRITE setConstructorRQ		NOTIFY constructorRChanged		)
 	Q_PROPERTY( QString statusBarText		READ statusBarText									NOTIFY statusBarTextChanged		)
 	Q_PROPERTY( QString filterErrorMsg		READ filterErrorMsgQ								NOTIFY filterErrorMsgChanged	)
 	Q_PROPERTY( bool 	hasFilter			READ hasFilter										NOTIFY hasFilterChanged			)
@@ -76,15 +76,15 @@ public:
 
 	bool						columnUsed(const QString & name) const;
 
-	static	const char		*	defaultRFilter();
+	static	const QString	&	defaultRFilter();
 
 	bool						hasFilter()				const;
 
-	void						setRFilter(			const QString & newRFilter			);
-	void						setConstructorR(	const QString & newConstructorR		);
-	void						setGeneratedFilter(	const QString & newGeneratedFilter	);
-	void						setConstructorJson(	const QString & newconstructorJson	);
-	void						setFilterErrorMsg(	const QString & newFilterErrorMsg	);
+	void						setRFilterQ(		const QString & newRFilter			);
+	void						setConstructorRQ(	const QString & newConstructorR		);
+	void						setGeneratedFilterQ(const QString & newGeneratedFilter	);
+	void						setConstructorJsonQ(const QString & newconstructorJson	);
+	void						setFilterErrorMsgQ(	const QString & newFilterErrorMsg	);
 	void						setStatusBarText(	const QString & newStatusBarText	);
 	
 	void						setRFilter(			const std::string	& rFilter);

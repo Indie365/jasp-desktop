@@ -19,6 +19,7 @@ DECLARE_ENUM(dataSetBaseNodeType,	unknown, dataSet, filter, column, label);
 /// derived classes and is the underlying treemodel for DataSetPackage
 class DataSetBaseNode : public QAbstractTableModel
 {
+	Q_OBJECT
 public:
 			typedef std::set<DataSetBaseNode*> NodeSet;
 	
