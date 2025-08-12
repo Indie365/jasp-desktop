@@ -4,6 +4,7 @@
 #include "qutils.h"
 #include "dataset.h"
 #include "dataenums.h"
+#include "columnencoder.h"
 #include "jsonutilities.h"
 #include "databaseinterface.h"
 #include "labelfiltergenerator.h"
@@ -318,6 +319,64 @@ void Filter::rescanForColumns()
 	_columnsUsedInRFilter		= data()->findUsedColumnNames(_rFilter);
 	_columnsInConstructorJson	= JsonUtilities::convertDragNDropFilterJSONToSet(_constructorJson);
 }
+
+void Filter::datasetChanged(QStringList changedColumns, QStringList missingColumns, QMap<QString, QString> changeNameColumns, bool rowCountChanged, bool)
+{
+	bool invalidateMe = rowCountChanged;
+
+	if(!invalidateMe)
+		for(const QString & changed : changedColumns)
+			if(_columnsUsedInRFilter.count(fq(changed)) > 0 || _columnsInConstructorJson.count(fq(changed)) > 0)
+			{
+				invalidateMe = true;
+				break;
+			}
+
+	auto iUseOneOfTheseColumns = [&](std::vector<std::string> cols) -> bool
+	{
+		for(const std::string & col : cols)
+			if(_columnsUsedInRFilter.count(col) > 0 || _columnsInConstructorJson.count(col) > 0)
+				return true;
+
+		return false;
+	};
+
+	if(iUseOneOfTheseColumns(fq(changeNameColumns.keys())))
+	{
+		std::map<std::string, std::string> stdChangeNameCols(fq(changeNameColumns));
+
+		invalidateMe = true;
+
+		setRFilter(			ColumnEncoder::replaceColumnNamesInRScript(rFilter(),							stdChangeNameCols));
+		setConstructorJson( JsonUtilities::replaceColumnNamesInDragNDropFilterJSONStr(constructorR(),		stdChangeNameCols));
+	}
+
+	auto missingStd = fq(missingColumns);
+	if(iUseOneOfTheseColumns(missingStd))
+	{
+		setRFilter(ColumnEncoder::removeColumnNamesFromRScript(rFilter(), missingStd));
+
+		setConstructorJson( JsonUtilities::removeColumnsFromDragNDropFilterJSONStr( constructorJson(), missingStd));
+
+		invalidateMe = false; //Actually, if stuff is removed from the filter it won't work will it now?
+
+		//Just reset the filter result to everything true while the user gets the change to fix their now broken filter
+		reset();
+
+		emit refreshAllAnalyses();
+		emit filterUpdated();
+		updateStatusBar();
+
+		//The following errormsg is overwritten immediately but that is because constructorJson changed triggers qml which triggers (some vents later) a send event. So yeah...
+		//Ill leave it here though because it would be nice to show this friendlier msg then "null not found"
+		setFilterErrorMsg("Some columns were removed from the data and your filter(s)!");
+	}
+
+	if(invalidateMe)
+		sendGeneratedAndRFilter();
+}
+
+
 
 
 QHash<int, QByteArray> Filter::roleNames() const
