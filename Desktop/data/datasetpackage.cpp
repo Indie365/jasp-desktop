@@ -1223,7 +1223,7 @@ QString DataSetPackage::name() const
 
 bool DataSetPackage::dataMode() const
 {
-	return RibbonModel::singleton()->dataMode();
+	return !_dataSet ? false : _dataSet->dataMode();
 }
 
 QString DataSetPackage::windowTitle() const

@@ -480,15 +480,30 @@ bool Filter::hasFilter() const
 	return rFilter() != defaultRFilter() || constructorJson() != DEFAULT_FILTER_JSON; 
 }
 
-void Filter::setRFilterQ(const QString &newRFilter) { setRFilter(			fq(newRFilter));			}
+void Filter::setRFilterQ(const QString &newRFilter) 
+{
+	setRFilter(			fq(newRFilter));			
+}
 
-void Filter::setConstructorRQ(const QString &newConstructorR) { setGeneratedFilter(	fq(newConstructorR));		}
+void Filter::setConstructorRQ(const QString &newConstructorR) 
+{ 
+	setGeneratedFilter(	fq(newConstructorR));	
+}
 
-void Filter::setGeneratedFilterQ(const QString &newGeneratedFilter) { setConstructorJson(	fq(newGeneratedFilter));	}
+void Filter::setGeneratedFilterQ(const QString &newGeneratedFilter) 
+{ 
+	setConstructorJson(	fq(newGeneratedFilter));	
+}
 
-void Filter::setConstructorJsonQ(const QString &newconstructorJson) { setConstructorR(		fq(newconstructorJson));	}
+void Filter::setConstructorJsonQ(const QString &newconstructorJson) 
+{ 
+	setConstructorR(		fq(newconstructorJson));	
+}
 
-void Filter::setFilterErrorMsgQ(const QString &newFilterErrorMsg) { setErrorMsg(			fq(newFilterErrorMsg));		}
+void Filter::setFilterErrorMsgQ(const QString &newFilterErrorMsg) 
+{ 
+	setErrorMsg(fq(newFilterErrorMsg));		
+}
 
 void Filter::setStatusBarText(const QString &newStatusBarText)
 {

@@ -501,7 +501,7 @@ void ColumnModel::filteredOutChangedHandler(int c)
 
 int ColumnModel::filteredOut() const
 {
-	return column()->filteredOut();
+	return !column() ? 0 :column()->filteredOut();
 }
 
 void ColumnModel::resetFilterAllows()
