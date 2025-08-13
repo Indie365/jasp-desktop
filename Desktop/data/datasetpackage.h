@@ -210,7 +210,6 @@ public:
 				void						columnsReverseValues(				intset				columnIndex);
 				void						columnsSetAutoSortForColumns(		std::map<int,bool>	columnutoSort);
 				qsizetype					getMaximumColumnWidthInCharacters(	int					columnIndex)				const;
-				QList<QVariant>				getColumnValuesAsDoubleList(		size_t				columnIndex)				const;
 				Json::Value					serializeColumn(					const std::string & columnName)					const;
 				void						deserializeColumn(					const std::string & columnName, const Json::Value& col);
 
@@ -295,7 +294,6 @@ public slots:
 				void				checkDataSetForUpdates();
 				void				delayedRefresh();
 				void				doWalCheckPoint();
-				void				resetFilterCounters();
 				void				prepareForLanguageChange();
 				void				languageChangeDone();
 				
@@ -308,7 +306,7 @@ private:
 private:
 	static DataSetPackage	*	_singleton;
 	DatabaseInterface		*	_db							= nullptr;
-	DataSet				*	_dataSet					= nullptr;
+	DataSet					*	_dataSet					= nullptr;
 	EngineSync				*	_engineSync					= nullptr;
 
 	QString						_currentFile,

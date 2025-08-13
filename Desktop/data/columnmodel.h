@@ -94,8 +94,10 @@ public:
 	Q_INVOKABLE void addEmptyValue(		const QString & value);
 	Q_INVOKABLE void removeEmptyValue(	const QString & value);
 	Q_INVOKABLE void resetEmptyValues();
-	Q_INVOKABLE void undo()				{ _undoStack->undo(); }
-	Q_INVOKABLE void redo()				{ _undoStack->redo(); }
+	Q_INVOKABLE void undo()				{ undoStack()->undo(); }
+	Q_INVOKABLE void redo()				{ undoStack()->redo(); }
+	
+	UndoStack *	undoStack();
 
 	double rowWidth()			const	{ return _rowWidth;			}
 	double valueMaxWidth()		const	{ return _valueMaxWidth;	}
@@ -161,7 +163,7 @@ signals:
 	void columnTypeValuesChanged();
 	void columnTypeChanged();
 	void columnIsFilteredChanged();
-	void beforeChangingColumn(int chosenColumn);
+	void beforeChangingColumn(QString chosenName);
 	void nameEditableChanged();
 	void tabsChanged();
 	void useCustomEmptyValuesChanged();
@@ -190,13 +192,12 @@ private:
 							_virtual			= false,
 							_compactMode		= false,
 							_beingRefreshed		= false;
-	int						_currentColIndex	= -1;
 	double					_valueMaxWidth		= 10,
 							_labelMaxWidth		= 10,
 							_rowWidth			= 60;
 	std::set<QString>		_selected;
 	int						_lastSelected		= -1;
-	UndoStack			*	_undoStack			= nullptr;
+	Column				*	_column				= nullptr;
 };
 
 #endif // COLUMN_MODEL_H

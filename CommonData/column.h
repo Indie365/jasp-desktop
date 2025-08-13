@@ -65,7 +65,6 @@ public:
 			void					dbUpdateValues();
 			void					dbDelete(bool cleanUpRest = true);
 			
-	QHash<int, QByteArray>			roleNames()																						const	override;
 			int						rowCount(		const QModelIndex &parent = QModelIndex())										const	override;
 			int						columnCount(	const QModelIndex &parent = QModelIndex())										const	override;
 			QVariant				headerData(		int section, Qt::Orientation orientation, int role = Qt::DisplayRole )			const	override;

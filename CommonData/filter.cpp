@@ -12,7 +12,7 @@
 Filter::Filter(DataSet * data)
 	: DataSetBaseNode(dataSetBaseNodeType::filter, data), _data(data), _name(DEFAULT_FILTER_NAME)
 { 
-	connect(this, &Filter::dataSetShouldRefresh, data, &DataSet::refresh);
+	connectionCreation();
 }
 
 Filter::Filter(DataSet * data, const std::string & name, bool createIfMissing)
@@ -24,7 +24,17 @@ Filter::Filter(DataSet * data, const std::string & name, bool createIfMissing)
 	else if(createIfMissing)			dbCreate();
 	else								throw std::runtime_error("Filter by name '" + _name + "' but it doesnt exist and createIfMissing=false!\nAre you sure this filter should exist?");
 	
-	connect(this, &Filter::dataSetShouldRefresh, data, &DataSet::refresh);
+	connectionCreation();
+}
+
+
+void Filter::connectionCreation()
+{
+	connect(this, &Filter::dataSetShouldRefresh,	_data, &DataSet::refresh);
+	connect(this, &Filter::refreshAllAnalyses,		_data, &DataSet::refreshAllAnalyses);
+	connect(this, &Filter::refreshAllCompCols,		_data, &DataSet::refreshAllCompCols);
+	
+		
 }
 
 void Filter::dbCreate()
@@ -136,18 +146,21 @@ void Filter::setRowCount(size_t rows)
 	_filtered.resize(rows);
 }
 
-void Filter::dbLoadResultAndError()
+bool Filter::dbLoadResultAndError()
 {
 	assert(_id != -1);
 	
-	_errorMsg = db().filterLoadErrorMsg(_id);
-
-	 if(db().filterSelect(_id, _filtered))
+	std::string newError		= db().filterLoadErrorMsg(_id);
+	bool		changed			= newError != _errorMsg;
+				_errorMsg		= newError;
+				changed			= db().filterSelect(_id, _filtered) || changed;
+	
+	 if(changed)
 		emit filteredChanged(); 
 	 
 	 calculateFilteredRowCount();
 	 
-
+	 return changed;
 }
 
 void Filter::dbDelete()
@@ -364,35 +377,16 @@ void Filter::datasetChanged(QStringList changedColumns, QStringList missingColum
 		reset();
 
 		emit refreshAllAnalyses();
-		emit filterUpdated();
+		data()->resetFilterCounters();
 		updateStatusBar();
 
 		//The following errormsg is overwritten immediately but that is because constructorJson changed triggers qml which triggers (some vents later) a send event. So yeah...
 		//Ill leave it here though because it would be nice to show this friendlier msg then "null not found"
-		setFilterErrorMsg("Some columns were removed from the data and your filter(s)!");
+		setFilterErrorMsgQ(tr("Some columns were removed from the data and your filter(s)!"));
 	}
 
 	if(invalidateMe)
-		sendGeneratedAndRFilter();
-}
-
-
-
-
-QHash<int, QByteArray> Filter::roleNames() const
-{
-	static bool						set = false;
-	static QHash<int, QByteArray> roles = QAbstractTableModel::roleNames();
-
-	if(!set)
-	{
-		for(const auto & enumString : dataPkgRolesToStringMap())
-			roles[int(enumString.first)] = QString::fromStdString(enumString.second).toUtf8();
-
-		set = true;
-	}
-
-	return roles;
+		setInvalidated(true);
 }
 
 int Filter::rowCount(const QModelIndex &parent) const
@@ -423,6 +417,37 @@ QVariant Filter::data(const QModelIndex &index, int role) const
 	return QVariant();
 }
 
+QString Filter::constructorRQ() const
+{
+	return tq(constructorR());
+}
+
+QString Filter::rFilterQ() const
+{
+	return tq(rFilter());
+}
+
+
+QString Filter::nameQ() const
+{
+	return tq(name());
+}
+
+QString Filter::filterErrorMsgQ() const
+{
+	return tq(errorMsg());
+}
+
+QString Filter::generatedFilterQ() const
+{
+	return tq(generatedFilter());
+}
+
+QString Filter::constructorJsonQ() const
+{
+	return tq(constructorJson());
+}
+
 const QString & Filter::defaultRFilter()
 {
 	static QString defaultFilter;
@@ -439,6 +464,11 @@ const QString & Filter::defaultRFilter()
 	return defaultFilter;
 }
 
+bool Filter::hasFilter() const
+{
+	return rFilter() != defaultRFilter() || constructorJson() != DEFAULT_FILTER_JSON; 
+}
+
 void Filter::setRFilterQ(const QString &newRFilter) { setRFilter(			fq(newRFilter));			}
 
 void Filter::setConstructorRQ(const QString &newConstructorR) { setGeneratedFilter(	fq(newConstructorR));		}
@@ -452,4 +482,17 @@ void Filter::setFilterErrorMsgQ(const QString &newFilterErrorMsg) { setErrorMsg(
 void Filter::setStatusBarText(const QString &newStatusBarText)
 {
 	_statusBarText  = newStatusBarText;
+}
+
+void Filter::checkFilterResults()
+{
+	//Load new filter values from database
+	if(dbLoadResultAndError())
+	{
+		emit filterErrorMsgChanged();
+		emit refreshAllAnalyses();
+		emit refreshAllCompCols();
+		data()->resetFilterCounters(); //Should really be part of filter
+		updateStatusBar();
+	}
 }

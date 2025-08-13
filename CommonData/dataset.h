@@ -47,7 +47,6 @@ public:
 			bool			writeBatchedToDB()		const { return _writeBatchedToDBDepth;		}
 			void			batchColumnHadChange(Column *col);
 			
-	QHash<int, QByteArray>	roleNames()																						const	override;
 			int				rowCount(		const QModelIndex &parent = QModelIndex())										const	override;
 			int				columnCount(	const QModelIndex &parent = QModelIndex())										const	override;
 			QVariant		data(			const QModelIndex &index, int role = Qt::DisplayRole)							const	override;
@@ -165,6 +164,7 @@ signals:	//These should all still be connected to DataSetPackage or such
 			void				columnsFilteredCountChanged();
 			void				rowCountChanged();
 			void				refreshAllAnalyses();
+			void				refreshAllCompCols();
 			
 			
 
@@ -201,7 +201,6 @@ private slots:
 
 			
 protected:
-	QList<QVariant>				getColumnValuesAsDoubleList(int columnIndex)													const;
 	bool						getRowFilter(int row)																			const;
 	QVariant					getDataSetViewLines(bool up, bool left, bool down, bool right)									const;
 	bool						getColumnInDragNDropShownFilter(int columnIndex)												const;

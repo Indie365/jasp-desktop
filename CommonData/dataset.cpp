@@ -742,23 +742,6 @@ int DataSet::columnsFilteredCount() const
 	return colsFiltered;
 }
 
-
-QHash<int, QByteArray> DataSet::roleNames() const
-{
-	static bool						set = false;
-	static QHash<int, QByteArray> roles = QAbstractTableModel::roleNames();
-
-	if(!set)
-	{
-		for(const auto & enumString : dataPkgRolesToStringMap())
-			roles[int(enumString.first)] = QString::fromStdString(enumString.second).toUtf8();
-
-		set = true;
-	}
-
-	return roles;
-}
-
 int DataSet::rowCount(const QModelIndex &parent) const
 {
 	return parent.isValid() ? 0 : _rowCount;
@@ -795,7 +778,7 @@ QVariant DataSet::data(const QModelIndex &index, int role) const
 	case int(dataPkgRoles::description):					return tq(column->description());
 	case int(dataPkgRoles::inEasyFilter):					return getColumnInDragNDropShownFilter(column);
 	case int(dataPkgRoles::shadowDisplay):					return tq(column->getShadow(index.row()));
-	case int(dataPkgRoles::valuesDblList):					return getColumnValuesAsDoubleList(getColumnIndex(column->name()));
+	case int(dataPkgRoles::valuesDblList):					return column->getColumnValuesAsDoubleList();
 	case int(dataPkgRoles::nonFilteredNumericValuesCount):	return column->nonFilteredNumericsCount();
 	case int(dataPkgRoles::nonFilteredLevels):				return tq(column->nonFilteredLevels());
 	case int(dataPkgRoles::computedColumnType):				return int(column->codeType());

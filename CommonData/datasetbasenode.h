@@ -35,10 +35,11 @@ public:
 			DataSetBaseNode		*	parent() const { return _parent; }
 	
 	virtual	void					incRevision();	///< Any overrides MUST call checkForChanges()
+			QHash<int, QByteArray>	roleNames() const override;
 	
 			int						revision() { return _revision; }
 			int						nestedRevision();
-	
+
 protected:
 			void					checkForChanges();
 			

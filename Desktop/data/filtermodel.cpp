@@ -6,7 +6,7 @@
 #include <QMap>
 #include "log.h"
 #include "datasetpackage.h"
-#include "models/Filter.h"
+#include "filter.h"
 
 FilterModel::FilterModel(QObject * parent)
 	: QObject(parent)
@@ -18,14 +18,14 @@ FilterModel::FilterModel(QObject * parent)
 
 bool FilterModel::isJustGeneratedFilter() const
 {
-	return rFilter() == defaultRFilter() && constructorJson() == DEFAULT_FILTER_JSON;
+	return rFilter() == Filter::defaultRFilter() && constructorJson() == DEFAULT_FILTER_JSON;
 }
 
-QString FilterModel::rFilter()			const	{ return !filter() ? defaultRFilter()		: tq(filter()->rFilter());					}
-QString FilterModel::constructorR()		const	{ return !filter() ? ""						: tq(filter()->constructorR());				}
-QString FilterModel::filterErrorMsg()	const	{ return !filter() ? ""						: tq(filter()->errorMsg());					}
-QString FilterModel::generatedFilter()	const	{ return !filter() ? DEFAULT_FILTER_GEN		: tq(filter()->generatedFilter());			}
-QString FilterModel::constructorJson()	const	{ return !filter() ? DEFAULT_FILTER_JSON	: tq(filter()->constructorJson());			}
+QString FilterModel::rFilter()			const	{ return !filter() ? Filter::defaultRFilter()	: filter()->rFilterQ();					}
+QString FilterModel::constructorR()		const	{ return !filter() ? ""							: filter()->constructorRQ();			}
+QString FilterModel::filterErrorMsg()	const	{ return !filter() ? ""							: filter()->filterErrorMsgQ();			}
+QString FilterModel::generatedFilter()	const	{ return !filter() ? DEFAULT_FILTER_GEN			: filter()->generatedFilterQ();			}
+QString FilterModel::constructorJson()	const	{ return !filter() ? DEFAULT_FILTER_JSON		: filter()->constructorJsonQ();			}
 
 void FilterModel::applyConstructorJson(QString newConstructorJson)
 {

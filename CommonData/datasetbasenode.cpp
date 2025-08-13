@@ -1,5 +1,6 @@
 #define ENUM_DECLARATION_CPP
 #include "datasetbasenode.h"
+#include "dataenums.h"
 
 DataSetBaseNode::DataSetBaseNode(dataSetBaseNodeType typeNode, DataSetBaseNode * parent) 
 	: QAbstractTableModel(parent), _type(typeNode), _parent(parent)
@@ -66,4 +67,20 @@ void DataSetBaseNode::checkForChanges()
 		
 		_previousNestedRevision = nested;
 	}
+}
+
+QHash<int, QByteArray> DataSetBaseNode::roleNames() const
+{
+	static bool						set = false;
+	static QHash<int, QByteArray> roles = QAbstractTableModel::roleNames();
+
+	if(!set)
+	{
+		for(const auto & enumString : dataPkgRolesToStringMap())
+			roles[int(enumString.first)] = QString::fromStdString(enumString.second).toUtf8();
+
+		set = true;
+	}
+
+	return roles;
 }

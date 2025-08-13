@@ -302,23 +302,6 @@ std::string Label::str() const
 	return "Label of column '" + _column->name() + "' has display: '" + label() + "' for value " + std::to_string(intsId()) + ", order " + std::to_string(order()) + " and " + ( isEmptyValue() ? "considers itself to be " : "is not ") + "a missing value!";
 }
 
-
-QHash<int, QByteArray> Label::roleNames() const
-{
-	static bool						set = false;
-	static QHash<int, QByteArray> roles = QAbstractTableModel::roleNames();
-
-	if(!set)
-	{
-		for(const auto & enumString : dataPkgRolesToStringMap())
-			roles[int(enumString.first)] = QString::fromStdString(enumString.second).toUtf8();
-
-		set = true;
-	}
-
-	return roles;
-}
-
 int Label::rowCount(const QModelIndex &parent) const
 {
 	return parent.isValid() ? 0 : 1;

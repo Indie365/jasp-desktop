@@ -47,7 +47,6 @@ public:
 	Filter(DataSet * data);
 	Filter(DataSet * data, const std::string & name, bool createIfMissing = true);
 	
-	QHash<int, QByteArray>		roleNames()																						const	override;
 			int					rowCount(		const QModelIndex &parent = QModelIndex())										const	override;
 			int					columnCount(	const QModelIndex &parent = QModelIndex())										const	override;
 			QVariant			data(			const QModelIndex &index, int role = Qt::DisplayRole)							const	override;
@@ -113,6 +112,7 @@ public:
 	stringset					columnsUsedInRFilter()		const;
 
 	static bool					filterNameIsFree(const std::string & filterName);
+	void						checkFilterResults();
 
 	void						reset();
 
@@ -126,6 +126,8 @@ signals:
 	void						updateStatusBar();
 	void						hasFilterChanged();
 	void						invalidatedChanged();
+	void						refreshAllAnalyses();
+	void						refreshAllCompCols();
 	void						dataSetShouldRefresh();
 	void						constructorRChanged();
 	void						statusBarTextChanged();
@@ -136,10 +138,10 @@ signals:
 	void						filteredRowCountChanged();
 	
 protected:
-	void						dbLoadResultAndError();					///< Loads (updated) filtervalues from database and the (possible) error msg, returns true if an error is set
+	bool						dbLoadResultAndError();					///< Loads (updated) filtervalues from database and the (possible) error msg, returns true if an error is set
 	void						calculateFilteredRowCount();
 	void						rescanForColumns();
-
+	void						connectionCreation();
 	
 protected slots:
 			void datasetChanged(QStringList changedColumns, QStringList missingColumns, QMap<QString, QString> changeNameColumns, bool rowCountChanged, bool);
@@ -164,6 +166,7 @@ private:
 	QString						_statusBarText;
 
 	LabelFilterGenerator	*	_labelGen	= nullptr;
+	
 };
 
 #endif // FILTER_H

@@ -3,8 +3,9 @@
 #include "columnmodel.h"
 #include "columnutils.h"
 #include "qutils.h"
+#include "dataenums.h"
 #include "datasettablemodel.h"
-#include "data/models/Column.h"
+#include "column.h"
 #include "computedcolumnmodel.h"
 #include "gui/preferencesmodel.h"
 
@@ -28,8 +29,6 @@ ColumnModel::ColumnModel() : QIdentityProxyModel(DataSetPackage::pkg())
 	connect(DataSetPackage::pkg(),	&DataSetPackage::columnAddedManually,			this, &ColumnModel::columnAddedManuallyHandler,	Qt::QueuedConnection);
 	connect(DataSetPackage::pkg(),	&DataSetPackage::chooseColumn,					this, &ColumnModel::setChosenColumn				);
 	connect(DataSetPackage::pkg(),	&DataSetPackage::modelReset,					this, &ColumnModel::rowsTotalChanged,			Qt::QueuedConnection);
-
-	_undoStack = DataSetPackage::pkg()->undoStack();
 }
 
 QString ColumnModel::columnTypeFriendlyName(computedColumnType compColT)
@@ -262,6 +261,11 @@ void ColumnModel::removeEmptyValue(const QString & value)
 void ColumnModel::resetEmptyValues()
 {
 	setCustomEmptyValues(tql(DataSetPackage::pkg()->workspaceEmptyValues()));
+}
+
+UndoStack *ColumnModel::undoStack()
+{
+	return UndoStack::singleton();
 }
 
 
@@ -522,9 +526,7 @@ void ColumnModel::setVisible(bool visible)
 
 Column * ColumnModel::column() const
 {
-	if (_virtual) return nullptr;
-
-	return static_cast<Column *>(node());
+	return _column;
 }
 
 int ColumnModel::chosenColumn() const
@@ -540,25 +542,26 @@ int ColumnModel::chosenColumn() const
 	return c->data()->columnIndex(c);
 }
 
-void ColumnModel::setChosenColumn(int chosenColumn)
+void ColumnModel::setChosenColumnByName(const QString & chosenName)
 {
 	// Always set the chosen column even if it is the same one: the ColumnModel might be not reset correctly when the dataset is closed.
 
 	//If the user deletes the name the column ought to be removed because we cannot have columns without a name!
 	int deleteMe = column() && column()->name() == "" ? _currentColIndex : -1;
 
-	emit beforeChangingColumn(chosenColumn);
+	emit beforeChangingColumn(chosenName);
 
 	//This only works as long as we have a single dataSet but lets not go overboard with rewriting stuff atm
 	DataSet * data = DataSetPackage::pkg()->dataSet();
 	clearVirtual();
-
-	_virtual = data ? (chosenColumn >= data->columnCount()) : true;
+	
+	Column * chosenColumn = data->column(fq(chosenName));
+	
+	_virtual = !chosenColumn;
 	emit isVirtualChanged();
 
-	subNodeModel()->selectNode(!_virtual && data ? data->column(chosenColumn) : nullptr);
-
-	_currentColIndex = chosenColumn;
+	setSourceModel(chosenColumn);
+	_column = chosenColumn;
 
 	refresh();
 
@@ -566,12 +569,11 @@ void ColumnModel::setChosenColumn(int chosenColumn)
 		_dataSetTableModel->removeColumn(deleteMe);
 }
 
-void ColumnModel::setChosenColumnByName(const QString & chosenName)
+void ColumnModel::setChosenColumn(int columnIndex)
 {
 	DataSet * data	= DataSetPackage::pkg()->dataSet();
-	Column	* col	= data->column(fq(chosenName));
 	
-	setChosenColumn(data->columnIndex(col));
+	setChosenColumnByName(tq(data->column(columnIndex)->name()));
 }
 
 void ColumnModel::columnAddedManuallyHandler(const QString &chosenName) 

@@ -83,11 +83,7 @@ void DataSetPackage::createDataSet()
 	deleteDataSet();
 	_dataSet = new DataSet();
 	connectDataSet();
-	setDefaultWorkspaceEmptyValues();
-	
-	_dataSet->shownFilter()->setRFilter(Filter::defaultRFilter());
-	
-	 
+	setDefaultWorkspaceEmptyValues(); 
 }
 
 void DataSetPackage::loadDataSet(std::function<void(float)> progressCallback)
@@ -104,7 +100,7 @@ void DataSetPackage::loadDataSet(std::function<void(float)> progressCallback)
 	
 	_dataSet = new DataSet(0);
 	connectDataSet();
-	_dataSet->dbLoad(1, progressCallback, do019Upgrade); //Right now there can only be a dataSet with ID==1 so lets keep it simple
+	_dataSet->dbLoad(1, progressCallback, _jaspVersion); //Right now there can only be a dataSet with ID==1 so lets keep it simple
 	if (do019Upgrade)
 	{
 		// In 0.18.3 and before, there was a bug with the order of dataFilePath and description in the database.
@@ -365,12 +361,6 @@ QVariant DataSetPackage::getColumnTypesWithIcons() const
 	}
 
 	return QVariant(ColumnTypeAndIcons);
-}
-
-void DataSetPackage::resetFilterCounters()
-{
-	for(Column * col : _dataSet->columns())
-		col->nonFilteredCountersReset();
 }
 
 void DataSetPackage::prepareForLanguageChange()
@@ -920,16 +910,6 @@ std::string DataSetPackage::getColumnName(size_t columnIndex) const
 	return _dataSet && _dataSet->column(columnIndex) ? _dataSet->column(columnIndex)->name() : "";
 }
 
-QList<QVariant> DataSetPackage::getColumnValuesAsDoubleList(size_t columnIndex)	const
-{
-	QList<QVariant> list;
-	if(columnIndex < 0 || columnIndex >= dataColumnCount()) return list;
-
-	for (double value : _dataSet->columns()[columnIndex]->dbls())
-		list.append(value);
-
-	return list;
-}
 
 
 void DataSetPackage::labelMoveRows(size_t colIdx, std::vector<size_t> rows, bool up)
