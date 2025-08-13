@@ -137,13 +137,15 @@ void DataSetPackage::connectDataSet()
 	
 	connect(_dataSet, &DataSet::runFilter,				this, &DataSetPackage::runFilter			);
 	connect(_dataSet, &DataSet::showWarning,			this, &DataSetPackage::showWarning			);
-	connect(_dataSet, &DataSet::manualEditMade,		this, &DataSetPackage::setManualEdits		);
-	connect(_dataSet, &DataSet::datasetChanged,		this, &DataSetPackage::datasetChanged		);
+	connect(_dataSet, &DataSet::manualEditMade,			this, &DataSetPackage::setManualEdits		);
+	connect(_dataSet, &DataSet::datasetChanged,			this, &DataSetPackage::datasetChanged		);
 	connect(_dataSet, &DataSet::labelsReordered,		this, &DataSetPackage::labelsReordered		);
 	connect(_dataSet, &DataSet::columnTypeChanged,		this, &DataSetPackage::columnDataTypeChanged);
 	connect(_dataSet, &DataSet::columnsBeingRemoved,	this, &DataSetPackage::columnsBeingRemoved	);
-	connect(_dataSet, &DataSet::labelFilterChanged,	this, &DataSetPackage::labelFilterChanged	);
+	connect(_dataSet, &DataSet::labelFilterChanged,		this, &DataSetPackage::labelFilterChanged	);
 	connect(_dataSet, &DataSet::somethingModified,		this, &DataSetPackage::setModified			);
+	connect(_dataSet, &DataSet::dataModeChanged,		this, &DataSetPackage::dataModeChanged		);
+	
 	
 	emit DataSetChanged();
 }
@@ -203,7 +205,6 @@ void DataSetPackage::reset(bool newDataSet)
 	_analysesHTMLReady			= false;
 	_database					= Json::nullValue;
 	_isJaspFile					= false;
-	_dataMode					= false;
 	_manualEdits				= false;
 
 	setLoaded(false);
@@ -505,10 +506,7 @@ void DataSetPackage::endSynchingData(	const stringvec	&	changedColumns,
 	setManualEdits(false);
 }
 
-void DataSetPackage::emitColumnChanged(const QString & colName)
-{
-	emit datasetChanged({colName}, {}, {}, false, false);
-}
+
 
 
 void DataSetPackage::beginLoadingData(bool)

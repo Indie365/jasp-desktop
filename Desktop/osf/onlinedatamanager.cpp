@@ -26,7 +26,7 @@
 #include "onlinedatanodeosf.h"
 #include "onlineusernodeosf.h"
 #include "utilities/messageforwarder.h"
-#include "utilities/simplecrypt.h"
+#include "simplecrypt.h"
 #include "utilities/settings.h"
 #include "appinfo.h"
 

@@ -250,7 +250,7 @@ public:
 
 private:
 
-    std::vector<size_t>     _getIndexes();
+    std::vector<qsizetype>  _getIndexes();
     void					_moveLabels(bool up);
 
     QStringList				_labels;

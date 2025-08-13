@@ -198,6 +198,7 @@ private:
 	std::set<QString>		_selected;
 	int						_lastSelected		= -1;
 	Column				*	_column				= nullptr;
+	int						_columnIndex		= -1;
 };
 
 #endif // COLUMN_MODEL_H

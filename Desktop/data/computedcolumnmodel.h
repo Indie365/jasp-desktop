@@ -76,7 +76,6 @@ signals:
 				void	computeColumnUsesRCodeChanged();
 				void	showAnalysisForm(Analysis *analysis);
 				void	dataColumnAdded(QString columnName);
-				void	refreshData();
 				void	columnTypeChanged();
 				void	computeFilterChanged();
 				void	chooseColumn(QString colId);

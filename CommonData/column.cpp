@@ -2217,6 +2217,8 @@ void Column::deserialize(const Json::Value &json)
 	assert(_ints.size() == _dbls.size());
 	
 	dbUpdateValues();
+	
+	emit 
 }
 
 std::string Column::getUniqueName(const std::string &name) const

@@ -244,6 +244,15 @@ stringvec DataSet::getColumnNames()
 	return names;
 }
 
+void DataSet::setDataMode(bool mode)			
+{
+	if(_dataMode == mode)
+		return;
+	
+	_dataMode = mode; 
+	emit dataModeChanged(_dataMode);
+}
+
 
 std::map<std::string,columnType> DataSet::getColumnTypesMap()
 {
@@ -1149,7 +1158,7 @@ bool DataSet::removeColumns(int column, int count, const QModelIndex &aparent)
 	return true;
 }
 
-void DataSet::handleColumnChanged(const Column *column)
+void DataSet::handleColumnChanged(const Column * column)
 {
 	emit datasetChanged(tq(stringvec({column->name()})), {}, {}, false, false);
 }
@@ -1179,7 +1188,7 @@ bool DataSet::getRowFilter(int row) const
 	return bool(shownFilter()->filtered().at(row));
 }
 
-QVariant DataSet::getDataSetViewLines(bool up, bool left, bool down, bool right) const
+QVariant DataSet::getDataSetViewLines(bool up, bool left, bool down, bool right)
 {
 	return			(left ?		1 : 0) +
 					(right ?	2 : 0) +
@@ -1307,4 +1316,9 @@ void DataSet::resetVariableTypes(int thresholdScale)
 			refresh();
 		}
 	}
+}
+
+void DataSet::emitColumnChanged(const QString & colName)
+{
+	emit datasetChanged({colName}, {}, {}, false, false);
 }

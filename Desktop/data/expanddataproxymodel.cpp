@@ -5,8 +5,7 @@
 ExpandDataProxyModel::ExpandDataProxyModel(QObject *parent)
 	: QAbstractItemModel{parent}
 {
-	_undoStack = DataSetPackage::pkg()->undoStack();
-	connect(_undoStack, &QUndoStack::indexChanged, this, &ExpandDataProxyModel::undoChanged) ;
+	connect(undoStack(), &QUndoStack::indexChanged, this, &ExpandDataProxyModel::undoChanged) ;
 }
 
 int ExpandDataProxyModel::rowCount(const QModelIndex &) const
@@ -42,8 +41,8 @@ QVariant ExpandDataProxyModel::data(const QModelIndex &index, int role) const
 		DataSetTableModel * dataSetTable = dynamic_cast<DataSetTableModel *>(_sourceModel);
 
 		if (row < _sourceModel->rowCount() && dataSetTable && dataSetTable->showInactive() && !DataSetPackage::pkg()->getRowFilter(row))
-			return DataSetPackage::getDataSetViewLines(false, false, false, false);
-		return DataSetPackage::getDataSetViewLines(column>0, row>0, true, true);
+			return DataSet::getDataSetViewLines(false, false, false, false);
+		return DataSet::getDataSetViewLines(column>0, row>0, true, true);
 	}
 	case int(dataPkgRoles::value):					return "";
 	case int(dataPkgRoles::columnType):				return int(columnType::scale);
@@ -161,7 +160,7 @@ void ExpandDataProxyModel::removeRows(int start, int count)
 	if (start + count > _sourceModel->rowCount())
 		count = _sourceModel->rowCount() - start;
 
-	_undoStack->pushCommand(new RemoveRowsCommand(_sourceModel, start, count));
+	undoStack()->pushCommand(new RemoveRowsCommand(_sourceModel, start, count));
 }
 
 void ExpandDataProxyModel::removeRowGroups(std::vector<std::pair<int, int> > groups)
@@ -173,11 +172,11 @@ void ExpandDataProxyModel::removeRowGroups(std::vector<std::pair<int, int> > gro
 	if(!rows)
 		return;
 	
-	_undoStack->startMacro(tr("Remove %1 rows").arg(rows));
+	undoStack()->startMacro(tr("Remove %1 rows").arg(rows));
 	for(const auto & startCount : groups)
-		_undoStack->pushCommand(new RemoveRowsCommand(_sourceModel, startCount.first, startCount.second));
+		undoStack()->pushCommand(new RemoveRowsCommand(_sourceModel, startCount.first, startCount.second));
 	
-	_undoStack->endMacro();
+	undoStack()->endMacro();
 }
 
 void ExpandDataProxyModel::removeColumns(int start, int count)
@@ -188,7 +187,7 @@ void ExpandDataProxyModel::removeColumns(int start, int count)
 	if (start + count > _sourceModel->columnCount())
 		count = _sourceModel->columnCount() - start;
 	
-	_undoStack->pushCommand(new RemoveColumnsCommand(_sourceModel, start, count));
+	undoStack()->pushCommand(new RemoveColumnsCommand(_sourceModel, start, count));
 }
 
 void ExpandDataProxyModel::removeColumnGroups(std::vector<std::pair<int, int> > groups)
@@ -200,11 +199,11 @@ void ExpandDataProxyModel::removeColumnGroups(std::vector<std::pair<int, int> > 
 	if(!cols)
 		return;
 	
-	_undoStack->startMacro(tr("Remove %1 columns").arg(cols));
+	undoStack()->startMacro(tr("Remove %1 columns").arg(cols));
 	for(const auto & startCount : groups)
 		new RemoveColumnsCommand(_sourceModel, startCount.first, startCount.second);
 	
-	_undoStack->endMacro();
+	undoStack()->endMacro();
 }
 
 void ExpandDataProxyModel::insertRows(int row, int count)
@@ -212,7 +211,7 @@ void ExpandDataProxyModel::insertRows(int row, int count)
 	if (!_sourceModel)
 		return;
 
-	_undoStack->pushCommand(new InsertRowsCommand(_sourceModel, row, count));
+	undoStack()->pushCommand(new InsertRowsCommand(_sourceModel, row, count));
 }
 
 
@@ -221,7 +220,7 @@ void ExpandDataProxyModel::insertColumns(int col, int count)
 	if (!_sourceModel)
 		return;
 
-	_undoStack->pushCommand(new InsertColumnsCommand(_sourceModel, col, count));
+	undoStack()->pushCommand(new InsertColumnsCommand(_sourceModel, col, count));
 }
 
 
@@ -233,7 +232,7 @@ void ExpandDataProxyModel::insertColumn(int col, bool computed, bool R)
 	QMap<QString, QVariant> props;
 	if (computed)
 		props["computed"] = int(R ? computedColumnType::rCode : computedColumnType::constructorCode);
-	_undoStack->pushCommand(new InsertColumnCommand(_sourceModel, col, props));
+	undoStack()->pushCommand(new InsertColumnCommand(_sourceModel, col, props));
 }
 
 void ExpandDataProxyModel::resize(int row, int col, bool onlyExpand, const QString& undoText)
@@ -250,7 +249,7 @@ void ExpandDataProxyModel::resize(int row, int col, bool onlyExpand, const QStri
 		if (col == (_sourceModel->columnCount() - 1) && row == (_sourceModel->rowCount() - 1)) return;
 	}
 
-	_undoStack->startMacro(undoText);
+	undoStack()->startMacro(undoText);
 
 	if(col >= _sourceModel->columnCount())
 	{	
@@ -275,7 +274,7 @@ void ExpandDataProxyModel::resize(int row, int col, bool onlyExpand, const QStri
 		removeRows(row + 1, _sourceModel->rowCount() - row - 1);
 
 	if (!undoText.isEmpty())
-		_undoStack->endMacro();
+		undoStack()->endMacro();
 }
 
 bool ExpandDataProxyModel::setData(const QModelIndex &index, const QVariant &value, int role)
@@ -284,7 +283,7 @@ bool ExpandDataProxyModel::setData(const QModelIndex &index, const QVariant &val
 		return false;
 
 	resize(index.row(), index.column());
-	_undoStack->endMacro(new SetDataCommand(_sourceModel, index.row(), index.column(), value, role));
+	undoStack()->endMacro(new SetDataCommand(_sourceModel, index.row(), index.column(), value, role));
 	return true;
 }
 
@@ -294,24 +293,24 @@ void ExpandDataProxyModel::pasteSpreadsheet(int row, int col, const std::vector<
 		return;
 
 	resize(row + values[0].size() - 1, col + values.size() - 1);
-	_undoStack->endMacro(new PasteSpreadsheetCommand(_sourceModel, row, col, values, labels, selected, colNames));
+	undoStack()->endMacro(new PasteSpreadsheetCommand(_sourceModel, row, col, values, labels, selected, colNames));
 }
 
 int ExpandDataProxyModel::setColumnType(intset columnIndexes, int columnType)
 {
-	_undoStack->pushCommand(new SetColumnTypeCommand(_sourceModel, columnIndexes, columnType));
+	undoStack()->pushCommand(new SetColumnTypeCommand(_sourceModel, columnIndexes, columnType));
 
 	return columnType; //it always works
 }
 
 void ExpandDataProxyModel::columnReverseValues(intset columnIndexes)
 {
-	_undoStack->pushCommand(new ColumnReverseValuesCommand(_sourceModel, columnIndexes));
+	undoStack()->pushCommand(new ColumnReverseValuesCommand(_sourceModel, columnIndexes));
 }
 
 void ExpandDataProxyModel::columnautoSortByValues(intset columnIndexes)
 {
-    _undoStack->pushCommand(new ColumnToggleAutoSortByValuesCommand(_sourceModel, columnIndexes));
+    undoStack()->pushCommand(new ColumnToggleAutoSortByValuesCommand(_sourceModel, columnIndexes));
 }
 
 void ExpandDataProxyModel::copyColumns(int startCol, const std::vector<Json::Value>& copiedColumns)
@@ -320,7 +319,7 @@ void ExpandDataProxyModel::copyColumns(int startCol, const std::vector<Json::Val
 		return;
 
 	resize(0, startCol + copiedColumns.size() - 1);
-	_undoStack->endMacro(new CopyColumnsCommand(_sourceModel, startCol, copiedColumns));
+	undoStack()->endMacro(new CopyColumnsCommand(_sourceModel, startCol, copiedColumns));
 }
 
 Json::Value ExpandDataProxyModel::serializedColumn(int col)

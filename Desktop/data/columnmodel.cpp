@@ -12,23 +12,19 @@
 ColumnModel::ColumnModel() : QIdentityProxyModel(DataSetPackage::pkg())
 {
 	connect(DataSetPackage::pkg(),	&DataSetPackage::filteredOutChanged,			this, &ColumnModel::filteredOutChangedHandler	);
-	connect(this,					&DataSetTableProxy::nodeChanged,				this, &ColumnModel::filteredOutChanged			);
-	connect(this,					&DataSetTableProxy::nodeChanged,				this, &ColumnModel::refresh						);
-	connect(this,					&DataSetTableProxy::nodeChanged,				this, &ColumnModel::chosenColumnChanged			);
+
 	connect(this,					&ColumnModel::chosenColumnChanged,				this, &ColumnModel::onChosenColumnChanged		);
 
-	connect(DataSetPackage::pkg(),	&DataSetPackage::modelReset,					this, &ColumnModel::refresh						);
 	connect(DataSetPackage::pkg(),	&DataSetPackage::allFiltersReset,				this, &ColumnModel::allFiltersReset				);
 	connect(DataSetPackage::pkg(),	&DataSetPackage::labelFilterChanged,			this, &ColumnModel::labelFilterChanged			);
 	connect(DataSetPackage::pkg(),	&DataSetPackage::columnDataTypeChanged,			this, &ColumnModel::columnDataTypeChanged		);
 	connect(DataSetPackage::pkg(),	&DataSetPackage::labelsReordered,				this, &ColumnModel::refresh						);
 	connect(DataSetPackage::pkg(),	&DataSetPackage::columnsBeingRemoved,			this, &ColumnModel::checkRemovedColumns			);
-	connect(DataSetPackage::pkg(),	&DataSetPackage::columnsInserted,				this, &ColumnModel::checkInsertedColumns		);
+	
 	connect(DataSetPackage::pkg(),	&DataSetPackage::datasetChanged,				this, &ColumnModel::checkCurrentColumn			);
 	connect(DataSetPackage::pkg(),	&DataSetPackage::workspaceEmptyValuesChanged,	this, &ColumnModel::emptyValuesChanged			);
 	connect(DataSetPackage::pkg(),	&DataSetPackage::columnAddedManually,			this, &ColumnModel::columnAddedManuallyHandler,	Qt::QueuedConnection);
 	connect(DataSetPackage::pkg(),	&DataSetPackage::chooseColumn,					this, &ColumnModel::setChosenColumn				);
-	connect(DataSetPackage::pkg(),	&DataSetPackage::modelReset,					this, &ColumnModel::rowsTotalChanged,			Qt::QueuedConnection);
 }
 
 QString ColumnModel::columnTypeFriendlyName(computedColumnType compColT)
@@ -100,20 +96,20 @@ void ColumnModel::setColumnNameQ(QString newColumnName)
 
 	if (_virtual)
 	{
-		_undoStack->startMacro();
+		undoStack()->startMacro();
 
-		for (int colNr = _dataSetTableModel->columnCount(); colNr < _currentColIndex; colNr++)
-			_undoStack->pushCommand(new InsertColumnCommand(_dataSetTableModel, colNr));
+		for (int colNr = DataSetPackage::pkg()->dataSet()->columnCount(); colNr < _columnIndex; colNr++)
+			undoStack()->pushCommand(new InsertColumnCommand(DataSetPackage::pkg()->dataSet(), colNr));
 
 		QMap<QString, QVariant> props;
 		props["name"]			= newColumnName;
 		props["type"]			= int(_dummyColumn.type);
 		props["computed"]		= int(_dummyColumn.computedType);
 		props["computeFilter"]	= _dummyColumn.computeFilter;
-		_undoStack->endMacro(new InsertColumnCommand(_dataSetTableModel, _currentColIndex, props));
+		undoStack()->endMacro(new InsertColumnCommand(DataSetPackage::pkg()->dataSet(), _columnIndex, props));
 	}
 	else if(column())
-		_undoStack->pushCommand(new SetColumnPropertyCommand(this, newColumnName, SetColumnPropertyCommand::ColumnProperty::Name));
+		undoStack()->pushCommand(new SetColumnPropertyCommand(this, newColumnName, SetColumnPropertyCommand::ColumnProperty::Name));
 }
 
 QString ColumnModel::columnTitle() const
@@ -132,7 +128,7 @@ void ColumnModel::setColumnTitle(const QString & newColumnTitle)
 		_dummyColumn.title = newColumnTitle;
 
 	if(column() && column()->title() != fq(newColumnTitle))
-		_undoStack->pushCommand(new SetColumnPropertyCommand(this, newColumnTitle, SetColumnPropertyCommand::ColumnProperty::Title));
+		undoStack()->pushCommand(new SetColumnPropertyCommand(this, newColumnTitle, SetColumnPropertyCommand::ColumnProperty::Title));
 }
 
 void ColumnModel::setDropLevels(QString dropLevels)
@@ -145,7 +141,7 @@ void ColumnModel::setDropLevels(QString dropLevels)
 	try { dropEm = dropLevelsTypeFromQString(dropLevels); } catch(...){} 
 
 	if(column())
-		_undoStack->pushCommand(new SetColumnPropertyCommand(this, dropLevelsTypeToQString(dropEm), SetColumnPropertyCommand::ColumnProperty::DropLevels));
+		undoStack()->pushCommand(new SetColumnPropertyCommand(this, dropLevelsTypeToQString(dropEm), SetColumnPropertyCommand::ColumnProperty::DropLevels));
 }
 
 
@@ -197,7 +193,7 @@ void ColumnModel::setUseCustomEmptyValues(bool useCustom)
 {
 	if (_beingRefreshed || _virtual || !column() || column()->hasCustomEmptyValues() == useCustom) return;
 
-	_undoStack->pushCommand(new SetUseCustomEmptyValuesCommand(this, useCustom));
+	undoStack()->pushCommand(new SetUseCustomEmptyValuesCommand(this, useCustom));
 }
 
 QStringList ColumnModel::emptyValues() const
@@ -240,7 +236,7 @@ void ColumnModel::setCustomEmptyValues(const QStringList& customEmptyValues)
 {
 	if (_beingRefreshed || _virtual || !column() || column()->emptyValues()->emptyStrings() == fql(customEmptyValues)) return;
 
-	_undoStack->pushCommand(new SetCustomEmptyValuesCommand(this, customEmptyValues));
+	undoStack()->pushCommand(new SetCustomEmptyValuesCommand(this, customEmptyValues));
 }
 
 
@@ -339,7 +335,7 @@ void ColumnModel::setColumnDescription(const QString & newColumnDescription)
 		_dummyColumn.description = newColumnDescription;
 
 	if(column() && column()->description() != fq(newColumnDescription))
-		_undoStack->pushCommand(new SetColumnPropertyCommand(this, newColumnDescription, SetColumnPropertyCommand::ColumnProperty::Description));
+		undoStack()->pushCommand(new SetColumnPropertyCommand(this, newColumnDescription, SetColumnPropertyCommand::ColumnProperty::Description));
 }
 
 void ColumnModel::setComputedType(QString type)
@@ -352,7 +348,7 @@ void ColumnModel::setComputedType(QString type)
 	if (_virtual)
 		_dummyColumn.computedType = cType;
 	else if(column())
-		_undoStack->pushCommand(new SetColumnPropertyCommand(this, int(cType), SetColumnPropertyCommand::ColumnProperty::ComputedColumnType));
+		undoStack()->pushCommand(new SetColumnPropertyCommand(this, int(cType), SetColumnPropertyCommand::ColumnProperty::ComputedColumnType));
 
 	emit ComputedColumnModel::singleton()->refreshProperties();
 	emit tabsChanged();
@@ -367,7 +363,7 @@ void ColumnModel::setComputeFilter(const QString &newComputeFilter)
 		_dummyColumn.computeFilter = newComputeFilter;
 	
 	else if(column())
-		_undoStack->pushCommand(new SetColumnPropertyCommand(this, newComputeFilter, SetColumnPropertyCommand::ColumnProperty::ComputeFilter));
+		undoStack()->pushCommand(new SetColumnPropertyCommand(this, newComputeFilter, SetColumnPropertyCommand::ColumnProperty::ComputeFilter));
 
 	emit ComputedColumnModel::singleton()->refreshProperties();
 	emit tabsChanged();
@@ -383,7 +379,7 @@ void ColumnModel::setColumnType(QString type)
 	if (_virtual)
 		_dummyColumn.type = cType;
 	else if(column())
-		_undoStack->pushCommand(new SetColumnTypeCommand(this, {chosenColumn()}, int(cType)));
+		undoStack()->pushCommand(new SetColumnTypeCommand(this, {chosenColumn()}, int(cType)));
 }
 
 std::vector<size_t> ColumnModel::getSortedSelection() const
@@ -434,7 +430,7 @@ void ColumnModel::moveSelectionUp()
 		return;
 
 	_lastSelected = -1;
-	_undoStack->pushCommand(new MoveLabelCommand(this, indexes, true));
+	undoStack()->pushCommand(new MoveLabelCommand(this, indexes, true));
 }
 
 void ColumnModel::moveSelectionDown()
@@ -444,7 +440,7 @@ void ColumnModel::moveSelectionDown()
 		return;
 
 	_lastSelected = -1;
-	_undoStack->pushCommand(new MoveLabelCommand(this, indexes, false));
+	undoStack()->pushCommand(new MoveLabelCommand(this, indexes, false));
 }
 
 void ColumnModel::reverse()
@@ -453,7 +449,7 @@ void ColumnModel::reverse()
 		return;
 
 	_lastSelected = -1;
-	_undoStack->pushCommand(new ReverseLabelCommand(this));
+	undoStack()->pushCommand(new ReverseLabelCommand(this));
 }
 
 void ColumnModel::reverseValues()
@@ -462,13 +458,13 @@ void ColumnModel::reverseValues()
 		return;
 
 	_lastSelected = -1;
-	_undoStack->pushCommand(new ColumnReverseValuesCommand(this, {chosenColumn()}));
+	undoStack()->pushCommand(new ColumnReverseValuesCommand(this, {chosenColumn()}));
 }
 
 void ColumnModel::toggleAutoSortByValues()
 {
 	_lastSelected = -1;
-	_undoStack->pushCommand(new ColumnToggleAutoSortByValuesCommand(this, {chosenColumn()}));
+	undoStack()->pushCommand(new ColumnToggleAutoSortByValuesCommand(this, {chosenColumn()}));
 }
 
 bool ColumnModel::setData(const QModelIndex & index, const QVariant & value, int role)
@@ -476,7 +472,7 @@ bool ColumnModel::setData(const QModelIndex & index, const QVariant & value, int
 	if(role == int(dataPkgRoles::selected))
 		return false;
 
-	bool result = DataSetTableProxy::setData(index, value, role);
+	bool result = QIdentityProxyModel::setData(index, value, role);
 
 	if (!_editing && (role == Qt::EditRole || role == int(dataPkgRoles::filter)))
 		setSelected(index.row(), 0);
@@ -492,7 +488,7 @@ QVariant ColumnModel::data(	const QModelIndex & index, int role) const
 		return s;
 	}
 
-	return DataSetTableProxy::data(index, role > 0 ? role : int(dataPkgRoles::label));
+	return QIdentityProxyModel::data(index, role > 0 ? role : int(dataPkgRoles::label));
 }
 
 void ColumnModel::filteredOutChangedHandler(int c)
@@ -505,12 +501,12 @@ void ColumnModel::filteredOutChangedHandler(int c)
 
 int ColumnModel::filteredOut() const
 {
-	return chosenColumn()->filteredOut();
+	return column()->filteredOut();
 }
 
 void ColumnModel::resetFilterAllows()
 {
-	chosenColumn()->resetFilterAllows();
+	column()->resetFilterAllows();
 }
 
 void ColumnModel::setVisible(bool visible)
@@ -547,7 +543,7 @@ void ColumnModel::setChosenColumnByName(const QString & chosenName)
 	// Always set the chosen column even if it is the same one: the ColumnModel might be not reset correctly when the dataset is closed.
 
 	//If the user deletes the name the column ought to be removed because we cannot have columns without a name!
-	int deleteMe = column() && column()->name() == "" ? _currentColIndex : -1;
+	int deleteMe = column() && column()->name() == "" ? _columnIndex : -1;
 
 	emit beforeChangingColumn(chosenName);
 
@@ -562,11 +558,16 @@ void ColumnModel::setChosenColumnByName(const QString & chosenName)
 
 	setSourceModel(chosenColumn);
 	_column = chosenColumn;
+	
+	if(_column)
+		connect(_column,	&Column::modelReset,					this, &ColumnModel::rowsTotalChanged,			Qt::UniqueConnection);
+	
+	_columnIndex = chosenColumn->data()->columnIndex(chosenColumn);
 
 	refresh();
 
 	if(deleteMe >= 0)
-		_dataSetTableModel->removeColumn(deleteMe);
+		chosenColumn->data()->removeColumn(deleteMe);
 }
 
 void ColumnModel::setChosenColumn(int columnIndex)
@@ -590,7 +591,7 @@ void ColumnModel::columnDataTypeChanged(const QString & colName)
 	if(colIndex == chosenColumn())
 	{
 		emit columnTypeChanged();
-		invalidate();
+		column()->invalidate();
 	}
 }
 
@@ -650,6 +651,7 @@ void ColumnModel::refresh()
 	emit columnNameChanged();
 	emit columnTitleChanged();
 	emit nameEditableChanged();
+	emit chosenColumnChanged();
 	emit computeFilterChanged();
 	emit columnDescriptionChanged();
 	emit computedTypeValuesChanged();
@@ -659,8 +661,8 @@ void ColumnModel::refresh()
 	emit columnTypeValuesChanged();
 	emit computedTypeChanged();
 	emit emptyValuesChanged();
+	emit filteredOutChanged();
 	emit columnTypeChanged();
-
 	emit tabsChanged();
 
 	setValueMaxWidth();
@@ -677,9 +679,9 @@ void ColumnModel::refresh()
 
 void ColumnModel::checkInsertedColumns(const QModelIndex &, int first, int)
 {
-	if (_currentColIndex >= first)
+	if (_columnIndex >= first)
 	{
-		_currentColIndex = -1; // Force the setting of new column.
+		_columnIndex = -1; // Force the setting of new column.
 		setChosenColumn(first);
 	}
 }
@@ -713,11 +715,11 @@ void ColumnModel::checkCurrentColumn(QStringList, QStringList missingColumns, QM
 	{
 		if (!_virtual && changeNameColumns.contains(colName))
 			setColumnNameQ(changeNameColumns[colName]);
-		if (hasNewColumns && _virtual && DataSetPackage::pkg()->dataColumnCount() >= _currentColIndex)
+		if (hasNewColumns && _virtual && DataSetPackage::pkg()->dataSet()->columnCount() >= _columnIndex)
 		{
 			// The current column is not virtual anymore: reset it
-			int colId = _currentColIndex;
-			_currentColIndex = -1;
+			int colId = _columnIndex;
+			_columnIndex = -1;
 			setChosenColumn(colId);
 		}
 	}
@@ -797,7 +799,7 @@ bool ColumnModel::setChecked(int rowIndex, bool checked)
 	setSelected(rowIndex, true);
 
 	_editing = true;
-	_undoStack->pushCommand(new FilterLabelCommand(this, rowIndex, checked));
+	undoStack()->pushCommand(new FilterLabelCommand(this, rowIndex, checked));
 	_editing = false;
 	
 	return data(index(rowIndex, 0), int(dataPkgRoles::filter)).toBool() == checked;
@@ -813,7 +815,7 @@ void ColumnModel::setValue(int rowIndex, const QString &value)
 		return; //Its already that value
 	
 	_editing = true;
-	_undoStack->pushCommand(new SetLabelOriginalValueCommand(this, rowIndex, value));
+	undoStack()->pushCommand(new SetLabelOriginalValueCommand(this, rowIndex, value));
 	_editing = false;
 }
 
@@ -827,18 +829,18 @@ void ColumnModel::setLabel(int rowIndex, QString label)
 		return; //Its already that value
 	
 	_editing = true;
-	_undoStack->pushCommand(new SetLabelCommand(this, rowIndex, label));
+	undoStack()->pushCommand(new SetLabelCommand(this, rowIndex, label));
 	_editing = false;
 }
 
 void ColumnModel::deleteLabel(int rowIndex)
 {
-	_undoStack->pushCommand(new DeleteLabelCommand(this, rowIndex));
+	undoStack()->pushCommand(new DeleteLabelCommand(this, rowIndex));
 }
 
 void ColumnModel::addLabel(QString value, QString label)
 {
-	_undoStack->pushCommand(new AddLabelCommand(this, value, label));
+	undoStack()->pushCommand(new AddLabelCommand(this, value, label));
 }
 
 void ColumnModel::_addLabel(QString value, QString label)
@@ -856,8 +858,9 @@ void ColumnModel::_addLabel(QString value, QString label)
 	column()->labelsHandleAutoSort();
 	column()->incRevision();
 	refresh();
-	DataSetPackage::pkg()->emitColumnChanged(columnNameQ());
-	DataSetPackage::pkg()->setDataMode(true);
+	DataSetPackage::pkg()->dataSet()->emitColumnChanged(columnNameQ());
+	
+	DataSetPackage::pkg()->dataSet()->setDataMode(true);
 }
 
 void ColumnModel::_deleteLabel(int labelIndex)
@@ -868,8 +871,8 @@ void ColumnModel::_deleteLabel(int labelIndex)
 	column()->labelsRemove(labelIndex);
 	column()->incRevision();
 	refresh();
-	DataSetPackage::pkg()->emitColumnChanged(columnNameQ());
-	DataSetPackage::pkg()->setDataMode(true);
+	DataSetPackage::pkg()->dataSet()->emitColumnChanged(columnNameQ());
+	DataSetPackage::pkg()->dataSet()->setDataMode(true);
 }
 
 

@@ -1,12 +1,8 @@
-#include "timers.h"
-#include "filtermodel.h"
-#include "jsonutilities.h"
-#include "columnencoder.h"
-#include "timers.h"
 #include <QMap>
-#include "log.h"
+#include "filtermodel.h"
 #include "datasetpackage.h"
 #include "filter.h"
+#include "qutils.h"
 
 FilterModel::FilterModel(QObject * parent)
 	: QObject(parent)
@@ -45,17 +41,7 @@ void FilterModel::processFilterResult()
 	if(!filter())
 		return;
 	
-	
-
-	//Load new filter values from database
-	if(filter()->dbLoadResultAndError())
-	{
-		emit filterErrorMsgChanged();
-		emit refreshAllAnalyses();
-		emit refreshAllCompCols();
-		emit filterUpdated();
-		updateStatusBar();
-	}
+	filter()->checkFilterResults();
 }
 
 void FilterModel::runFilter()

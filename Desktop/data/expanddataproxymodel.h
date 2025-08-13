@@ -43,10 +43,11 @@ public:
 	void						copyColumns(		int startCol, const std::vector<Json::Value>& copiedColumns);
 	Json::Value					serializedColumn(	int col);
 
-	void						undo()				{ _undoStack->undo(); }
-	void						redo()				{ _undoStack->redo(); }
-	QString						undoText()			{ return _undoStack->undoText(); }
-	QString						redoText()			{ return _undoStack->redoText(); }
+	UndoStack				*	undoStack()			{ return UndoStack::singleton(); }
+	void						undo()				{ undoStack()->undo(); }
+	void						redo()				{ undoStack()->redo(); }
+	QString						undoText()			{ return undoStack()->undoText(); }
+	QString						redoText()			{ return undoStack()->redoText(); }
 	void						resize(int row, int col, bool onlyExpand = true, const QString& undoText = QString());
 
 signals:
@@ -55,8 +56,6 @@ signals:
 protected:
 	QAbstractItemModel*			_sourceModel			= nullptr;
 	bool						_expandDataSet			= false;
-
-	UndoStack*					_undoStack				= nullptr;
 
 	const int	EXTRA_COLS				= 7;
 	const int	EXTRA_ROWS				= 20;

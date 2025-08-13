@@ -1,7 +1,7 @@
 #include "log.h"
 #include "undostack.h"
 #include "columnmodel.h"
-#include "models/Filter.h"
+#include "filter.h"
 #include "qutils.h"
 #include "timers.h"
 #include "datasettablemodel.h"
@@ -319,14 +319,14 @@ void UndoModelCommandMultipleColumns::undo()
 	for(int col : _cols)
 		if(!_serializedColumns[col].isNull())
         {
-            QString oldName = tq(DataSetPackage::pkg()->dataSet()->column(col)->name());
-			DataSetPackage::pkg()->dataSet()->column(col)->deserialize(_serializedColumns[col]);
-            DataSetPackage::pkg()->emitColumnChanged(oldName);
-            DataSetPackage::pkg()->emitColumnChanged(tq(DataSetPackage::pkg()->dataSet()->column(col)->name()));
+			Column *	column	= DataSetPackage::pkg()->dataSet()->column(size_t(col));
+            QString		oldName	= tq(column->name());
+						column	->deserialize(_serializedColumns[col]);
+						column	->data()->emitColumnChanged(oldName);
+						column	->data()->emitColumnChanged(tq(column->name()));
         }
 
-	
-	DataSetPackage::pkg()->refresh();
+	DataSetPackage::pkg()->dataSet()->refresh();
 }
 
 SetColumnPropertyCommand::SetColumnPropertyCommand(QAbstractItemModel *model, QVariant newValue, ColumnProperty prop)
@@ -584,7 +584,7 @@ MoveLabelCommand::MoveLabelCommand(QAbstractItemModel *model, const std::vector<
         _colId = _columnModel->chosenColumn();
 		_labels.clear();
 
-		QStringList allLabels = tq(DataSetPackage::pkg()->getColumnLevelsAsStrVec(_colId));
+		QStringList allLabels = tq(_columnModel->column()->nonEmptyLevelsStrings());
 		for (int i : indexes)
 		{
 			if (i < allLabels.count())
@@ -614,10 +614,10 @@ MoveLabelCommand::MoveLabelCommand(QAbstractItemModel *model, const std::vector<
 	}
 }
 
-std::vector<size_t> MoveLabelCommand::_getIndexes()
+std::vector<qsizetype> MoveLabelCommand::_getIndexes()
 {
-	std::vector<size_t> indexes;
-	QStringList allLabels = tq(DataSetPackage::pkg()->getColumnLevelsAsStrVec(_colId));
+	std::vector<qsizetype> indexes;
+	QStringList allLabels = tq(_columnModel->column()->nonEmptyLevelsStrings());
 	for (const QString& label : _labels)
 	{
 		int i = allLabels.indexOf(label);
@@ -631,7 +631,7 @@ std::vector<size_t> MoveLabelCommand::_getIndexes()
 void MoveLabelCommand::redo()
 {
     UndoModelCommandSingleColumn::redo(); //Makes sure we select the right column first
-	std::vector<size_t> indexes = _getIndexes(); // The indexes must be recalculated each time
+	std::vector<qsizetype> indexes = _getIndexes(); // The indexes must be recalculated each time
 	DataSetPackage::pkg()->labelMoveRows(_colId, indexes, _up); //through DataSetPackage to make sure signals get sent
 }
 
@@ -670,13 +670,13 @@ SetJsonFilterCommand::SetJsonFilterCommand(Filter * filter, const QString& newJs
 
 void SetJsonFilterCommand::undo()
 {
-	_filter->setConstructorJson(_oldJsonValue);
+	_filter->setConstructorJsonQ(_oldJsonValue);
 }
 
 void SetJsonFilterCommand::redo()
 {
-	_oldJsonValue = _filter->constructorJson();
-	_filter->setConstructorJson(_newJsonValue);
+	_oldJsonValue = _filter->constructorJsonQ();
+	_filter->setConstructorJsonQ(_newJsonValue);
 }
 
 SetRFilterCommand::SetRFilterCommand(Filter * filter, const QString& newRFilter)
@@ -687,17 +687,17 @@ SetRFilterCommand::SetRFilterCommand(Filter * filter, const QString& newRFilter)
 
 void SetRFilterCommand::undo()
 {
-	_filterModel->setRFilter(_oldRFilter);
+	_filter->setRFilterQ(_oldRFilter);
 }
 
 void SetRFilterCommand::redo()
 {
-	_oldRFilter = _filterModel->rFilter();
-	_filterModel->setRFilter(_newRFilter);
+	_oldRFilter = _filter->rFilterQ();
+	_filter->setRFilterQ(_newRFilter);
 }
 
 CreateComputedColumnCommand::CreateComputedColumnCommand(const QString &name, int columnType, int computedColumnType)
-	: UndoModelCommand(DataSetPackage::pkg()), _name{name}, _columnType{columnType}, _computedColumnType{computedColumnType}
+	: UndoModelCommand(DataSetPackage::pkg()->dataSet()), _name{name}, _columnType{columnType}, _computedColumnType{computedColumnType}
 {
 	setText(QObject::tr("Create a computed column with name '%1'").arg(name));
 }

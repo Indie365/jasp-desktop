@@ -113,12 +113,13 @@ public:
 			colTypeMap		getColumnTypesMap();
 			
 			bool			dataMode()				const	{ return _dataMode; }
-			void			setDataMode(bool mode)			{ _dataMode = mode; }
+			void			setDataMode(bool mode);
 
 			void			setDataFile(		const std::string & dataFilePath);
 			void			setDataTimestamp(	long timestamp);
 			void			setDatabaseJson(	const std::string & databaseJson);
 			void			setDataFileSynch(	bool synchronizing);
+			void			emitColumnChanged(		const QString		& name);
 
 			void			setColumnCount(	size_t colCount);
 			void			setRowCount(	size_t rowCount);
@@ -165,8 +166,11 @@ signals:	//These should all still be connected to DataSetPackage or such
 			void				rowCountChanged();
 			void				refreshAllAnalyses();
 			void				refreshAllCompCols();
+			void				dataModeChanged(bool dataMode);
 			
 			
+
+		
 
 public slots:
 			void				refresh()	{ beginResetModel(); endResetModel(); }
@@ -199,10 +203,11 @@ private slots:
 														bool					rowCountChanged,
 														bool					hasNewColumns);
 
+public:
+	static QVariant				getDataSetViewLines(bool up, bool left, bool down, bool right)									;
 			
 protected:
 	bool						getRowFilter(int row)																			const;
-	QVariant					getDataSetViewLines(bool up, bool left, bool down, bool right)									const;
 	bool						getColumnInDragNDropShownFilter(int columnIndex)												const;
 	bool						getColumnInDragNDropShownFilter(Column * column)												const;
 		

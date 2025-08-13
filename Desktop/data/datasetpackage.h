@@ -58,7 +58,7 @@ public:
 							DataSetPackage(QObject * parent);
 							~DataSetPackage();
 		static Filter	*	filter();
-		DataSet		*	dataSet() { return _dataSet; }
+		DataSet			*	dataSet() { return _dataSet; }
 		void				setEngineSync(EngineSync * engineSync);
 		void				reset(bool newDataSet = true);
 		void				setDataSetSize(size_t columnCount, size_t rowCount);
@@ -164,7 +164,7 @@ public:
 				void						removeColumn(			const std::string	& name);
 				bool						columnExists(			Column				* column);
 				void						columnsReorder(			const stringvec		& order);
-
+				
 				stringvec					getColumnNames();
 		std::map<std::string, columnType>	getColumnTypesMap();
 				bool						isColumnDifferentFromStringLookUps(const std::string & columnName, const std::string & title, size_t rows,	const std::function<std::string(size_t)> valueLookup, const std::function<std::string(size_t)> labelLookup, const stringset & strEmptyVals);

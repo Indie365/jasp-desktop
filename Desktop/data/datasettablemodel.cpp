@@ -61,11 +61,7 @@ bool DataSetTableModel::filterAcceptsRow(int source_row, const QModelIndex & sou
 
 QString DataSetTableModel::columnName(int column) const
 {
-	int pkgColIndex = data(index(0, column), int(dataPkgRoles::columnPkgIndex)).toInt();
-	return	DataSetPackage::pkg()->data(
-				DataSetPackage::pkg()->index(0, pkgColIndex, DataSetPackage::pkg()->indexForSubNode(node())),
-				int(dataPkgRoles::name)
-			).toString();
+  return data(index(0, column), int(dataPkgRoles::name)).toString();
 }
 
 void DataSetTableModel::setColumnName(int col, QString name)
@@ -75,11 +71,7 @@ void DataSetTableModel::setColumnName(int col, QString name)
 
 bool DataSetTableModel::columnUsedInEasyFilter(int column) const
 {
-	int pkgColIndex = data(index(0, column), int(dataPkgRoles::columnPkgIndex)).toInt();
-	return	DataSetPackage::pkg()->data(
-				DataSetPackage::pkg()->index(0, pkgColIndex, DataSetPackage::pkg()->indexForSubNode(node())),
-				int(dataPkgRoles::inEasyFilter)
-			).toBool();
+  return data(index(0, column), int(dataPkgRoles::inEasyFilter)).toBool();
 }
 
 void DataSetTableModel::pasteSpreadsheet(size_t row, size_t col, const std::vector<std::vector<QString> > & values, const std::vector<std::vector<QString>> & labels, const std::vector<int> & colTypes, const QStringList & colNames, const std::vector<boolvec> & selected)
@@ -91,12 +83,12 @@ void DataSetTableModel::pasteSpreadsheet(size_t row, size_t col, const std::vect
 QString DataSetTableModel::insertColumnSpecial(int column, const QMap<QString, QVariant>& props)
 {
 	if(column >= columnCount())
-		return subNodeModel()->appendColumnSpecial(props);
+		return DataSetPackage::pkg()->appendColumnSpecial(props);
 
 	int sourceColumn = column > columnCount() ? columnCount() : column;
 	sourceColumn = mapToSource(index(0, sourceColumn)).column();
 
-	return subNodeModel()->insertColumnSpecial(sourceColumn == -1 ? sourceModel()->columnCount() : sourceColumn, props);
+	return DataSetPackage::pkg()->insertColumnSpecial(sourceColumn == -1 ? sourceModel()->columnCount() : sourceColumn, props);
 }
 
 

@@ -42,6 +42,7 @@ public slots:
 	void applyRFilter(			QString rFilter);
 	void processFilterDone();
 	void computeColumnSucceeded(QString columnName, QString warning, bool dataChanged);
+	void processFilterResult();
 };
 
 #endif // FILTERMODEL_H
