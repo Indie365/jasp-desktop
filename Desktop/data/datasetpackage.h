@@ -49,7 +49,7 @@ class DataSetPackage : public QObject
 	Q_PROPERTY(bool			dataMode				READ dataMode											NOTIFY dataModeChanged				)
 	Q_PROPERTY(bool			synchingExternally		READ synchingExternally		WRITE setSynchingExternally NOTIFY synchingExternallyChanged	) //might have to be moved to dataset when we have multiple datasets, alse CurrentDataFile in FileMenu will need to be looked at...
 	Q_PROPERTY(bool			manualEdits				READ manualEdits			WRITE setManualEdits		NOTIFY manualEditsChanged			) ///< Did the user change something in the data in such a way that external synching should be disabled if enabled?
-	Q_PROPERTY(DataSet *	dataSet					READ dataSet											NOTIFY DataSetChanged				)
+	Q_PROPERTY(DataSet *	dataSet					READ dataSet											NOTIFY DataSetChanged				) // Sorry about the capitalization
 	
 public:
 	
@@ -73,6 +73,7 @@ public:
 
 		void				pauseEngines();
 		void				resumeEngines();
+		void				enginesPrepareForData();
 		void				enginesReceiveNewData();
 		bool				enginesInitializing()	{ return emit enginesInitializingSignal();	}
 
@@ -90,17 +91,19 @@ public:
 											bool										rowCountChanged,
 											bool										hasNewColumns,		bool informEngines = true);
 
-				QString				insertColumnSpecial(int column, const QMap<QString, QVariant>& props);
-				QString				appendColumnSpecial(			const QMap<QString, QVariant>& props);
+				QString				insertColumnSpecial(int column, const QMap<QString, QVariant>& props, bool setManualEdits = true);
+				QString				appendColumnSpecial(			const QMap<QString, QVariant>& props, bool setManualEdits = true);
 
 				int					dataRowCount()		const;
 				int					dataColumnCount()	const;
+				void				refresh();
 
 
 				std::string			id()								const	{ return _id;							}
 				QString				name()								const;
 				QString				folder()							const	{ return _folder;						}
 				bool				dataMode()							const;
+				
 				
 				bool				isReady()							const	{ return _analysesHTMLReady;			}
 				bool				isLoaded()							const	{ return _isLoaded;						 }
@@ -146,10 +149,12 @@ public:
 				void				setIsJaspFile(bool isJaspFile)						{ _isJaspFile					= isJaspFile;		}
 				void				setHasAnalysesWithoutData()							{ _hasAnalysesWithoutData		= true;				}
 				void				setModified(bool value = true);
+				void				enableModified() { setModified(); }
 				void				setAnalysesHTMLReady()								{ _analysesHTMLReady			= true;				}
 				void				setId(std::string id)								{ _id							= id;				}
 				void				setWaitingForReady()								{ _analysesHTMLReady			= false;			}
 				void				setManualEdits(bool newManualEdits = true);
+				void				enableManualEdits() { setManualEdits(); }
 				void				setLoaded(bool loaded = true);
 				void				setDescription(const QString& description);
 				
@@ -170,7 +175,6 @@ public:
 				bool						isColumnDifferentFromStringLookUps(const std::string & columnName, const std::string & title, size_t rows,	const std::function<std::string(size_t)> valueLookup, const std::function<std::string(size_t)> labelLookup, const stringset & strEmptyVals);
 				int							findIndexByName(const std::string & name)	const;
 
-				bool						getRowFilter(				int						row)		const;
 				QVariant					getColumnTypesWithIcons()										const;
 				std::string					getComputedColumnError(		size_t					colIndex)	const;
 
@@ -234,7 +238,7 @@ public:
 				stringset					columnsCreatedByAnalysis(					Analysis * analysis);
 				std::string					freeNewColumnName(size_t startHere);
 				void						resetVariableTypes();
-
+				
 signals:
 				void				datasetChanged(	QStringList				changedColumns,
 													QStringList				missingColumns,
@@ -252,7 +256,7 @@ signals:
 				void				columnAddedManually(	QString columnName);
 				void				chooseColumn(			int		colId);
 				void				isModifiedChanged();
-				
+				void				enginesPrepareForDataSignal();
 				void				enginesReceiveNewDataSignal();
 				bool				enginesInitializingSignal();
 				void				filteredOutChanged(int column);
@@ -277,11 +281,11 @@ signals:
 				void				refreshAllAnalyses();
 				void				refreshAllCompCols();
 				void				DataSetChanged();
+				void				sendFilter(const QString & generatedFilter, const QString & filter);
 
 public slots:
 				void				refreshColumn(						QString columnName);
 				void				columnWasOverwritten(				const std::string & columnName, const std::string & possibleError);
-				void				notifyColumnFilterStatusChanged(	int columnIndex);
 				void				setCurrentFile(						QString currentFile);
 				void				setFolder(							QString folder);
 				void				generateEmptyData();
@@ -292,7 +296,6 @@ public slots:
 				bool				requestColumnCreation(				const std::string & columnName, Analysis * analysis, columnType type);
 				bool				requestComputedColumnDestruction(	const std::string & columnName, Analysis * analysis);
 				void				checkDataSetForUpdates();
-				void				delayedRefresh();
 				void				doWalCheckPoint();
 				void				prepareForLanguageChange();
 				void				languageChangeDone();
@@ -334,7 +337,6 @@ private:
 	bool						_synchingData				= false;
 
 	QTimer						_databaseIntervalSyncher,
-								_delayedRefreshTimer,
 								_doWalCheckPointTimer;
 	UndoStack				*	_undoStack					= nullptr;
 };

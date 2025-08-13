@@ -22,13 +22,13 @@ int ExpandDataProxyModel::columnCount(const QModelIndex &) const
 	return _sourceModel->columnCount() + (_expandDataSet ? EXTRA_COLS : 0);
 }
 
-QVariant ExpandDataProxyModel::data(const QModelIndex &index, int role) const
+QVariant ExpandDataProxyModel::data(const QModelIndex &indexP, int role) const
 {
 	if (!_sourceModel || role == -1) // Role not defined
 		return QVariant();
 
-	int row		= index.row(),
-		column	= index.column();
+	int row		= indexP.row(),
+		column	= indexP.column();
 
 	if (column < _sourceModel->columnCount() && row < _sourceModel->rowCount())
 		return _sourceModel->data(_sourceModel->index(row, column), role);
@@ -40,7 +40,7 @@ QVariant ExpandDataProxyModel::data(const QModelIndex &index, int role) const
 	{
 		DataSetTableModel * dataSetTable = dynamic_cast<DataSetTableModel *>(_sourceModel);
 
-		if (row < _sourceModel->rowCount() && dataSetTable && dataSetTable->showInactive() && !DataSetPackage::pkg()->getRowFilter(row))
+		if (row < _sourceModel->rowCount() && dataSetTable && dataSetTable->showInactive() && !data(index(row,0), int(dataPkgRoles::filter)).toBool())
 			return DataSet::getDataSetViewLines(false, false, false, false);
 		return DataSet::getDataSetViewLines(column>0, row>0, true, true);
 	}

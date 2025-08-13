@@ -40,9 +40,9 @@ signals:
 public slots:
 	void applyConstructorJson(	QString constructorJson);
 	void applyRFilter(			QString rFilter);
-	void processFilterDone();
 	void computeColumnSucceeded(QString columnName, QString warning, bool dataChanged);
 	void processFilterResult();
+	void processFilterErrorMsg();
 };
 
 #endif // FILTERMODEL_H

@@ -10,6 +10,7 @@
 #include <QGuiApplication>
 #include <QClipboard>
 #include "utils.h"
+#include "dataenums.h"
 
 DataSetView * DataSetView::_mainDataSetView = nullptr;
 

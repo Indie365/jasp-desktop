@@ -149,8 +149,15 @@ bool Column::setName(const std::string &name)
 
 	db().columnSetName(_id, _name);
 	incRevision();
+	
+	emit nameChanged();
 
 	return true;
+}
+
+bool Column::setNameQ(const QString &name)
+{
+	return setName(fq(name));
 }
 
 void Column::setTitle(const std::string &title)
@@ -1748,7 +1755,7 @@ bool Column::labelsRemoveOrphans()
 }
 
 
-std::set<size_t> Column::labelsMoveRows(std::vector<size_t> rows, bool up)
+std::set<qsizetype> Column::labelsMoveRows(std::vector<qsizetype> rows, bool up)
 {
 	JASPTIMER_SCOPE(Column::labelsMoveRows);
 	
@@ -1758,13 +1765,13 @@ std::set<size_t> Column::labelsMoveRows(std::vector<size_t> rows, bool up)
 	
 	std::vector<Label*> new_labels(_labels.begin(), _labels.end());
 
-	for (size_t row : rows)
+	for (qsizetype row : rows)
 		if(int(row) + mod < 0 || int(row) + mod >= int(labelsNonEmptyCount()))
 			return {}; //Because we can't move *out* of our _labels for obvious reasons
 
-	std::set<size_t> rowsChanged;
+	std::set<qsizetype> rowsChanged;
 
-	for (size_t row : rows)
+	for (qsizetype row : rows)
 	{
 		std::iter_swap(new_labels.begin() + row, new_labels.begin() + (row + mod));
 		rowsChanged.insert(row);
@@ -1971,6 +1978,11 @@ bool Column::isColumnDifferentFromStringLookUps(const std::string & title, size_
 	}
 	
 	return false;
+}
+
+const QString &Column::nameQ() const
+{
+	return tq(name());
 }
 
 void Column::upgradeSetDoubleLabelsInInts()
@@ -2464,6 +2476,15 @@ bool Column::setData(const QModelIndex &index, const QVariant &value, int role)
 		return false;
 	}
 	  
+}
+
+void Column::refresh(bool doDataChanged)	
+{ 
+	beginResetModel();
+	endResetModel(); 
+	
+	if(doDataChanged)
+		data()->columnRefreshed(this);
 }
 
 

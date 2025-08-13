@@ -20,7 +20,7 @@ DataSet::DataSet(int index)
 	if(index == -1)         dbCreate();
 	else if(index > 0)		dbLoad(index);
 	
-	connect(this, &DataSet::datasetChanged,	this, &DataSet::handleDataSetChanged);
+	connect(this, &DataSet::datasetChanged,					this, &DataSet::handleDataSetChanged);
 }
 
 DataSet::~DataSet()
@@ -150,6 +150,14 @@ void DataSet::columnsReorder(stringvec order)
 	}
 	
 	incRevision();
+	
+	refresh();
+}
+
+void DataSet::columnRefreshed(Column *column)
+{
+	int idx = columnIndex(column);
+	emit dataChanged(index(0, idx), index(rowCount(), idx), roleNames().keys());
 }
 
 Column *DataSet::column(const std::string &name)
@@ -159,6 +167,11 @@ Column *DataSet::column(const std::string &name)
 			return column;
 
 	return nullptr;
+}
+
+Column *DataSet::column(const QString &name)
+{
+	return column(fq(name));
 }
 
 Column *DataSet::column(size_t index)
@@ -204,7 +217,7 @@ void DataSet::insertColumn(size_t index,	bool alterDataSetTable)
 
 	assert(_dataSetID > 0);
 
-	Column * newColumn = _createColumn(db().columnInsert(_dataSetID, index, "", columnType::unknown, alterDataSetTable));
+	Column * newColumn = new Column(this, db().columnInsert(_dataSetID, index, "", columnType::unknown, alterDataSetTable));
 
 	_columns.insert(_columns.begin()+index, newColumn);
 
@@ -216,7 +229,7 @@ void DataSet::insertColumn(size_t index,	bool alterDataSetTable)
 Column * DataSet::newColumn(const std::string &name)
 {
 	assert(_dataSetID > 0);
-	Column * col = _createColumn(db().columnInsert(_dataSetID, -1, name));
+	Column * col = new Column(this, db().columnInsert(_dataSetID, -1, name));
 	col->setName(name);
 
 	_columns.push_back(col);
@@ -262,6 +275,20 @@ std::map<std::string,columnType> DataSet::getColumnTypesMap()
 		theMap[col->name()] = col->type();
 
 	return theMap;
+}
+
+void DataSet::setDataFileAndTimeStamp(const std::string &dataFilePath, long timestamp)
+{
+	bool isChange		= _dataFilePath	!= dataFilePath || _dataFileTimestamp	!= timestamp;
+	_dataFileTimestamp	= timestamp;		
+	_dataFilePath		= dataFilePath;
+	dbUpdate(); 
+	
+	if(isChange)
+	{
+		emit dataFileChanged();
+		emit dataTimestampChanged();
+	}
 }
 
 void DataSet::setDataFile(const std::string &dataFilePath)	
@@ -316,7 +343,7 @@ void DataSet::dbCreate()
 	_dataSetID	= db().dataSetInsert(_dataFilePath, _dataFileTimestamp, _description, _databaseJson, _emptyValues->toJson().toStyledString(), _dataFileSynch);
 	assert(_dataSetID == 1);
 	
-	_filter		= _createFilter();
+	_filter		= new Filter(this);
 	
 	_filter->dbCreate();
 	_columns.clear();
@@ -357,7 +384,7 @@ void DataSet::dbLoad(int index, std::function<void(float)> progressCallback, Ver
 	progressCallback(0.1);
 
 	if(!_filter)
-		_filter = _createFilter();
+		_filter = new Filter(this);
 	_filter->dbLoad();
 	progressCallback(0.2);
 
@@ -370,7 +397,7 @@ void DataSet::dbLoad(int index, std::function<void(float)> progressCallback, Ver
 	for(size_t i=0; i<colCount; i++)
 	{
 		if(_columns.size() == i)
-			_columns.push_back(_createColumn());
+			_columns.push_back(new Column(this));
 
 		_columns[i]->dbLoadIndex(i, false);
 		
@@ -693,25 +720,24 @@ void DataSet::setDescription(const std::string &desc)
 		emit descriptionChanged();
 }
 
-Column *DataSet::_createColumn(int id)
-{
-	return new Column(this, id);
-}
-
-Filter *DataSet::_createFilter()
-{
-	return new Filter(this);
-}
-
-Filter *DataSet::_createFilter(const std::string &name, bool createIfMissing)
-{
-	return new Filter(this, name, createIfMissing);
-}
-
 void DataSet::updateLabelsPostLocaleChange()
 {
 	for(Column * column : _columns)
 		column->updateLabelsPostLocaleChange();
+}
+
+void DataSet::refresh()	
+{ 
+	beginResetModel(); 
+	endResetModel(); 
+	
+	for(Column * c : _columns)
+		c->refresh(false);
+}
+
+void DataSet::runFilter()
+{
+	_filter->setInvalidated(true);
 }
 
 DatabaseInterface &DataSet::db()	
@@ -859,7 +885,7 @@ bool DataSet::setData(const QModelIndex &index, const QVariant &value, int role)
 			if(column->hasLabelFilter())
 			{
 				emit labelFilterChanged();
-				emit runFilter();
+				runFilter();
 			}
 		}
 		
@@ -1321,4 +1347,8 @@ void DataSet::resetVariableTypes(int thresholdScale)
 void DataSet::emitColumnChanged(const QString & colName)
 {
 	emit datasetChanged({colName}, {}, {}, false, false);
+	
+	int colIndex = columnIndex(column(fq(colName)));
+	if(colIndex >= 0)
+		emit headerDataChanged(Qt::Horizontal, colIndex, colIndex);
 }

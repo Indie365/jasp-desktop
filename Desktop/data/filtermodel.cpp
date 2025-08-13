@@ -11,6 +11,11 @@ FilterModel::FilterModel(QObject * parent)
 
 }
 
+Filter *FilterModel::filter() const
+{
+	return DataSetPackage::filter();
+}
+
 
 bool FilterModel::isJustGeneratedFilter() const
 {
@@ -37,6 +42,14 @@ void FilterModel::applyRFilter(QString newRFilter)
 
 
 void FilterModel::processFilterResult()
+{
+	if(!filter())
+		return;
+	
+	filter()->checkFilterResults();
+}
+
+void FilterModel::processFilterErrorMsg()
 {
 	if(!filter())
 		return;

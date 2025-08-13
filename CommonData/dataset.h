@@ -34,6 +34,7 @@ public:
 			EmptyValues *	emptyValues()					{ return	_emptyValues; }
 
 			Column		*	column(		const std::string & name);
+			Column		*	column(		const QString & name);
 			Column		*	column(		size_t				columnIndex);
 
 			Column		*	operator[](	size_t				columnIndex)	{ return column(columnIndex); }
@@ -78,6 +79,7 @@ public:
 			int				getColumnIndex(	const	std::string &	name	) const;
 			int				columnIndex(	const	Column		*	col		) const;
 			void			columnsReorder(			stringvec		order	); ///< Expects a sane order vector, with or without computed columns
+			void			columnRefreshed(Column * column);
 
 			bool			allColumnsPassFilter()					const;
 			
@@ -96,6 +98,7 @@ public:
 			void			setDataFileQ(		const QString &	newDataFile);
 			void			setDatabaseJsonQ(	const QString &	newDatabaseJson);
 			void			setDataFileSynchQ(	bool			newDataFileSynch);
+			void			setDataFileAndTimeStamp(const std::string &dataFilePath, long timestamp);
 			
 			Column *		connectNewColumn(Column *newColumn);
 			Filter *		connectNewFilter(Filter *newFilter);
@@ -153,7 +156,7 @@ signals:	//These should all still be connected to DataSetPackage or such
 			void				labelsReordered(			QString columnName);
 			void				columnTypeChanged(			QString columnName);
 			void				labelFilterChanged();
-			void				runFilter();
+			
 			void				allFiltersReset();
 			void				showWarning(						QString title, QString msg);
 			void				columnsBeingRemoved(				int columnIndex, int count);
@@ -167,13 +170,15 @@ signals:	//These should all still be connected to DataSetPackage or such
 			void				refreshAllAnalyses();
 			void				refreshAllCompCols();
 			void				dataModeChanged(bool dataMode);
+			void				sendFilter(const QString & generatedFilter, const QString & filter);
 			
 			
 
 		
 
 public slots:
-			void				refresh()	{ beginResetModel(); endResetModel(); }
+			void				refresh();
+			void				runFilter();
 			void				handleColumnChanged(		const Column * column);
 			void				handleLabelsReordered(		const Column * column);
 			void				handleColumnTypeChanged(	const Column * column);
@@ -183,12 +188,7 @@ public slots:
 			
 
 public:
-		Filter *	createFilter(const std::string & name, bool createIfMissing = true) { return _createFilter(name, createIfMissing); }
-
-protected:
-		virtual Column *	_createColumn(int id=-1);
-		virtual Filter *	_createFilter();
-		virtual Filter *	_createFilter(const std::string & name, bool createIfMissing = true);
+		Filter *	createFilter(const std::string & name, bool createIfMissing = true) { return new Filter(this, name, createIfMissing); }
 			
 private:			
 			void					upgradeTo019(const Json::Value & emptyVals);
@@ -206,6 +206,7 @@ private slots:
 public:
 	static QVariant				getDataSetViewLines(bool up, bool left, bool down, bool right)									;
 			
+	
 protected:
 	bool						getRowFilter(int row)																			const;
 	bool						getColumnInDragNDropShownFilter(int columnIndex)												const;

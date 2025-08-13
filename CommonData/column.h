@@ -43,6 +43,8 @@ class Column : public DataSetBaseNode
 {
 	Q_OBJECT
 	
+	Q_PROPERTY(QString name READ nameQ WRITE setNameQ NOTIFY nameChanged)
+	
 	friend DatabaseInterface;
 public:
 	typedef std::map<std::pair<std::string, std::string>, Label*>	LabelByStrStr;
@@ -71,7 +73,7 @@ public:
 			QVariant				data(			const QModelIndex &index, int role = Qt::DisplayRole)							const	override;
 			bool					setData(		const QModelIndex &index, const QVariant &value, int role)								override;
 			
-			void					refresh()	{ beginResetModel(); endResetModel(); }
+			void					refresh(bool doDataChanged = true);
 			QList<QVariant>			getColumnValuesAsDoubleList()	const;
 
 			bool					setLabelDescription(int labelRow, const QString &	newDescription	);
@@ -83,6 +85,7 @@ public:
 																															
 			
 			bool					setName(			const std::string & name			);
+			bool					setNameQ(			const QString	  & name			);
 			void					setTitle(			const std::string & title			);
 			bool					setRCode(			const std::string & rCode			);
 			bool					setError(			const std::string & error			);
@@ -125,6 +128,7 @@ public:
 			bool					autoSortByValue()		const	{ return _autoSortByValue;	}
 			computedColumnType		codeType()				const	{ return _codeType;			}
 			const std::string	&	name()					const	{ return _name;				}
+			const QString		&	nameQ()					const;
 			const std::string	&	title()					const	{ return _title.empty() ? _name : _title;	}
 			const std::string	&	error()					const	{ return _error;			}
 			const std::string	&	rCode()					const	{ return _rCode;			}
@@ -157,7 +161,7 @@ public:
             stringvec				nonFilteredLevels()			const;
 			void					nonFilteredCountersReset();
 
-			std::set<size_t>		labelsMoveRows(std::vector<size_t> rows, bool up);
+			std::set<qsizetype>		labelsMoveRows(std::vector<qsizetype> rows, bool up);
 			void					labelsReverse();
 			void					valuesReverse();
 			void					labelsOrderByValue(bool doDbUpdateEtc=true);
@@ -286,6 +290,7 @@ signals:
 			void					labelFilterChanged();
 			void					runFilter();
 			void					showWarning(						QString title, QString msg);
+			void					nameChanged();
 
 private:
 			DataSet			* const	_data;

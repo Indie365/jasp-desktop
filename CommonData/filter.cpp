@@ -30,9 +30,12 @@ Filter::Filter(DataSet * data, const std::string & name, bool createIfMissing)
 
 void Filter::connectionCreation()
 {
-	connect(this, &Filter::dataSetShouldRefresh,	_data, &DataSet::refresh);
-	connect(this, &Filter::refreshAllAnalyses,		_data, &DataSet::refreshAllAnalyses);
-	connect(this, &Filter::refreshAllCompCols,		_data, &DataSet::refreshAllCompCols);
+	connect(this,	&Filter::dataSetShouldRefresh,	_data,	&DataSet::refresh			);
+	connect(this,	&Filter::refreshAllAnalyses,	_data,	&DataSet::refreshAllAnalyses);
+	connect(this,	&Filter::refreshAllCompCols,	_data,	&DataSet::refreshAllCompCols);
+	connect(_data,	&DataSet::datasetChanged,		this,	&Filter::datasetChanged		);
+	
+	
 	
 		
 }
@@ -286,6 +289,9 @@ void Filter::setInvalidated(bool invalidated)
 
 	if(wasChange)
 		emit invalidatedChanged();
+	
+	if(_invalidated)
+		_data->sendFilter(generatedFilterQ(), rFilterQ());
 
 }
 
@@ -446,6 +452,11 @@ QString Filter::generatedFilterQ() const
 QString Filter::constructorJsonQ() const
 {
 	return tq(constructorJson());
+}
+
+bool Filter::columnUsed(const QString &name) const
+{
+	return _columnsInConstructorJson.count(fq(name)) || _columnsUsedInRFilter.count(fq(name));
 }
 
 const QString & Filter::defaultRFilter()
