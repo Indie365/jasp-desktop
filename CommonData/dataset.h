@@ -166,7 +166,6 @@ signals:	//These should all still be connected to DataSetPackage or such
 			void				dataFileSynchChanged();
 			void				dataTimestampChanged();
 			void				columnsFilteredCountChanged();
-			void				rowCountChanged();
 			void				refreshAllAnalyses();
 			void				refreshAllCompCols();
 			void				dataModeChanged(bool dataMode);

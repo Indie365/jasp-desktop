@@ -186,11 +186,14 @@ void DataSet::removeColumn(size_t index)
 {
 	assert(_dataSetID > 0);
 
+	beginRemoveColumns(QModelIndex(), index, index);
 	Column * removeMe = _columns[index];
 	_columns.erase(_columns.begin() + index);
 
 	removeMe->dbDelete();
 	delete removeMe;
+	
+	endRemoveColumns();
 
 	incRevision();
 }
@@ -198,18 +201,10 @@ void DataSet::removeColumn(size_t index)
 void DataSet::removeColumn(const std::string & name)
 {
 	assert(_dataSetID > 0);
-
-	for(auto col = _columns.begin() ; col != _columns.end(); col++)
-		if((*col)->name() == name)
-		{
-			(*col)->dbDelete();
-			delete *col;
-			
-			_columns.erase(col);
-				
-			incRevision();
-			return;
-		}
+	Column * col = column(name);
+	
+	if(col)
+		removeColumn(columnIndex(col));
 }
 
 void DataSet::insertColumn(size_t index,	bool alterDataSetTable)
@@ -217,11 +212,14 @@ void DataSet::insertColumn(size_t index,	bool alterDataSetTable)
 
 	assert(_dataSetID > 0);
 
+	beginInsertColumns(QModelIndex(), index, index);
 	Column * newColumn = new Column(this, db().columnInsert(_dataSetID, index, "", columnType::unknown, alterDataSetTable));
 
 	_columns.insert(_columns.begin()+index, newColumn);
 
 	newColumn->setRowCount(_rowCount);
+	
+	endInsertColumns();
 
 	incRevision();
 }
@@ -229,10 +227,13 @@ void DataSet::insertColumn(size_t index,	bool alterDataSetTable)
 Column * DataSet::newColumn(const std::string &name)
 {
 	assert(_dataSetID > 0);
+	beginInsertColumns(QModelIndex(), columnCount(), columnCount);
+	
 	Column * col = new Column(this, db().columnInsert(_dataSetID, -1, name));
 	col->setName(name);
 
 	_columns.push_back(col);
+	endInsertColumns();
 
 	incRevision();
 
@@ -556,6 +557,8 @@ void DataSet::setRowCount(size_t rowCount)
 	}
 
 	_filter->reset();
+	
+	refresh();
 }
 
 void DataSet::incRevision()
@@ -1205,8 +1208,7 @@ void DataSet::handleDataSetChanged(QStringList				changedColumns,
 									bool					rowCountChanged,
 									bool					hasNewColumns)
 {
-	if(rowCountChanged)
-		DataSet::rowCountChanged();
+	
 }
 
 bool DataSet::getRowFilter(int row) const

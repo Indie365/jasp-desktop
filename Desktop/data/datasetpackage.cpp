@@ -497,6 +497,8 @@ void DataSetPackage::endLoadingData(bool)
 	
 	doWalCheckPoint();
 	enginesReceiveNewData();
+	
+	refresh();
 }
 
 void DataSetPackage::setDataSetSize(size_t columnCount, size_t rowCount)
