@@ -59,7 +59,12 @@ void DataSetTableModel::handleDataSetChange()
 
 bool DataSetTableModel::filterAcceptsRow(int source_row, const QModelIndex & source_parent)	const
 {
-	return (_showInactive || data(index(source_row, 0), int(dataPkgRoles::filter)).toBool());
+	if(_showInactive)
+		return true;
+	
+	Filter * f = DataSetPackage::pkg()->dataSet() ? DataSetPackage::pkg()->dataSet()->shownFilter() : nullptr;
+	
+	return !f || f->filtered().size() <= source_row || f->filtered()[source_row];
 }
 
 QString DataSetTableModel::columnName(int column) const

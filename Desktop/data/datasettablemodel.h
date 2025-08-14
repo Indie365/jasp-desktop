@@ -33,7 +33,7 @@ class DataSetTableModel : public QSortFilterProxyModel
 public:
 	explicit				DataSetTableModel(bool showInactive = true);
 	bool					filterAcceptsRow(int source_row, const QModelIndex & source_parent)	const override;
-
+	
 				int			columnsFilteredCount()					const				{ return DataSetPackage::pkg()->columnsFilteredCount();								}
 	Q_INVOKABLE bool		isColumnNameFree(QString name)								{ return DataSetPackage::pkg()->isColumnNameFree(name);								}
 	Q_INVOKABLE QString		columnName(int column)					const;

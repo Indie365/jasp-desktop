@@ -114,7 +114,8 @@ QString ColumnsModel::getColumnTransformedToolTip(const QString &name, columnTyp
 
 QVariant ColumnsModel::data(const QModelIndex &index, int role) const
 {
-	if(index.row() < 0 || index.row() >= rowCount()) return QVariant();
+	if(index.row() < 0 || index.row() >= rowCount()) 
+		return QVariant();
 
 	QString				colName		= QTransposeProxyModel::data(index, int(dataPkgRoles::name)).toString();
 	columnType			colType		= static_cast<columnType>			(QTransposeProxyModel::data(index, int(dataPkgRoles::columnType			)).toInt());
@@ -136,8 +137,8 @@ QVariant ColumnsModel::data(const QModelIndex &index, int role) const
 		return tr("The '") + colName + tr("'-column ") + usedIn;
 	}
 	}
-
-	return QVariant();
+	
+	return QTransposeProxyModel::data(index, role);
 }
 
 QVariant ColumnsModel::provideInfo(VariableInfo::InfoType info, const QString& colName, int row) const

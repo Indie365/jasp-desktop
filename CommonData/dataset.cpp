@@ -955,6 +955,9 @@ QVariant DataSet::headerData(int section, Qt::Orientation orientation, int role)
 
 		case Qt::DisplayRole:
 			return QVariant(section + 1);
+			
+		case int(dataPkgRoles::filter):
+			return !(section >= 0 && shownFilter()->filtered().size() > 0) || shownFilter()->filtered()[section];
 		}
 	else
 	{
