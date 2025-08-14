@@ -107,6 +107,9 @@ void DataSetViewBase::setRolenames()
 
 int DataSetViewBase::getRole(const std::string &roleName) const
 {
+	if(!_roleNameToRole.size() && _model && _model->roleNames().size())
+		throw std::runtime_error("AAARGH?");
+	
 	auto it = _roleNameToRole.find(roleName);
 	if (it == _roleNameToRole.end())
 		return -1;

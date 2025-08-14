@@ -53,6 +53,8 @@ void DataSetTableModel::handleDataSetChange()
 {
 	setSourceModel(DataSetPackage::pkg()->dataSet());
 	invalidate();
+	beginResetModel();
+	endResetModel();
 }
 
 bool DataSetTableModel::filterAcceptsRow(int source_row, const QModelIndex & source_parent)	const
