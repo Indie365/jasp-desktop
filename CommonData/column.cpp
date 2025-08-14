@@ -31,7 +31,6 @@ Column::Column(DataSet * data, int id)
 		db().columnSetAutoSort(_id, _autoSortByValue); //Store autosort in db
 	
 	connect(this, &Column::manualEditMade,			data, &DataSet::manualEditMade				);
-	connect(this, &Column::modelReset,				data, &DataSet::refresh						);
 	connect(this, &Column::dataSetShouldRefresh,	data, &DataSet::refresh						);
 	connect(this, &Column::columnChanged,			data, &DataSet::handleColumnChanged			);
 	connect(this, &Column::labelsReordered,			data, &DataSet::handleLabelsReordered		);
@@ -1181,7 +1180,6 @@ std::string Column::getValue(size_t row, bool fancyEmptyValue, bool ignoreEmptyV
 	if(asType == columnType::unknown)
 	{
 		asType = _type;
-		emit columnTypeChanged(this);
 	}
 	
 	if (row < rowCount())

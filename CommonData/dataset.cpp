@@ -227,7 +227,7 @@ void DataSet::insertColumn(size_t index,	bool alterDataSetTable)
 Column * DataSet::newColumn(const std::string &name)
 {
 	assert(_dataSetID > 0);
-	beginInsertColumns(QModelIndex(), columnCount(), columnCount);
+	beginInsertColumns(QModelIndex(), columnCount(), columnCount());
 	
 	Column * col = new Column(this, db().columnInsert(_dataSetID, -1, name));
 	col->setName(name);
@@ -780,14 +780,14 @@ int DataSet::columnsFilteredCount() const
 	return colsFiltered;
 }
 
-int DataSet::rowCount(const QModelIndex &parent) const
+int DataSet::rowCount(const QModelIndex &) const
 {
-	return parent.isValid() ? 0 : _rowCount;
+	return _rowCount;
 }
 
-int DataSet::columnCount(const QModelIndex &parent) const
+int DataSet::columnCount(const QModelIndex &) const
 {
-	return parent.isValid() ? 0 : _columns.size();
+	return _columns.size();
 }
 
 QVariant DataSet::data(const QModelIndex &index, int role) const
@@ -824,13 +824,13 @@ QVariant DataSet::data(const QModelIndex &index, int role) const
 	case int(dataPkgRoles::lines):
 	{
 		bool	iAmActive		= getRowFilter(index.row()),
-				belowMeIsActive = index.row() < column->rowCount() - 1	&& data(this->index(index.row() + 1, index.column()), int(dataPkgRoles::filter)).toBool();
+				belowMeIsActive = index.row() < column->rowCount() - 1	&& getRowFilter(index.row() + 1);
 
 		return getDataSetViewLines(
 			iAmActive,
 			iAmActive,
 			iAmActive && !belowMeIsActive,
-			iAmActive && index.column() == columnCount(index.parent()) - 1 //always draw left line and right line only if last col
+			iAmActive && index.column() == columnCount() - 1 //always draw left line and right line only if last col
 		);
 	}
 	}
@@ -921,7 +921,7 @@ bool DataSet::setData(const QModelIndex &index, const QVariant &value, int role)
 					else
 					{
 						aChange = true;
-						emit handleColumnTypeChanged(column);
+						handleColumnTypeChanged(column);
 					}
 				}
 			}
@@ -1039,7 +1039,7 @@ Qt::ItemFlags DataSet::flags(const QModelIndex &index) const
 	return Qt::ItemIsSelectable | Qt::ItemIsEnabled | (isEditable ? Qt::ItemIsEditable : Qt::NoItemFlags);
 }
 
-bool DataSet::insertRows(int row, int count, const QModelIndex &aparent)
+bool DataSet::insertRows(int row, int count, const QModelIndex &)
 {
 	if(row > rowCount())
 			row = rowCount();
@@ -1073,7 +1073,7 @@ bool DataSet::insertRows(int row, int count, const QModelIndex &aparent)
 	return true;
 }
 
-bool DataSet::removeRows(int row, int count, const QModelIndex &aparent)
+bool DataSet::removeRows(int row, int count, const QModelIndex &)
 {
 	if(row == -1)
 		return false;
@@ -1125,7 +1125,7 @@ std::string DataSet::freeNewColumnName(size_t startAfterThis) const
 	}
 }
 
-bool DataSet::insertColumns(int column, int count, const QModelIndex &aparent)
+bool DataSet::insertColumns(int column, int count, const QModelIndex &)
 {
 	if(column > columnCount())
 			column = columnCount(); //the column will be created if necessary but only if it is in a logical place. So the end of the vector
@@ -1159,7 +1159,7 @@ bool DataSet::insertColumns(int column, int count, const QModelIndex &aparent)
 	return true;
 }
 
-bool DataSet::removeColumns(int column, int count, const QModelIndex &aparent)
+bool DataSet::removeColumns(int column, int count, const QModelIndex &)
 {
 	if(column == -1)
 		return false;
