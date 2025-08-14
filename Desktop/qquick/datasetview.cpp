@@ -60,13 +60,21 @@ void DataSetView::setRolenames()
 {
 	_roleNameToRole.clear();
 
-	if (!_expandedModel->sourceModel())
-		return;
-
-	auto roleNames = _expandedModel->sourceModel()->roleNames();
-
-	for(const auto & rn : roleNames.keys())
-		_roleNameToRole[roleNames[rn].toStdString()] = rn;
+	if (!_expandedModel->sourceModel())	
+	{
+		DataSetViewBase::setRolenames();
+		
+	}
+	else
+	{	
+		auto roles = _expandedModel->roleNames();
+		for(const auto & rn : roles.keys())
+			_roleNameToRole[roles[rn].toStdString()] = rn;
+	}
+	
+	for(auto & roleAndName : dataPkgRolesToStringMap())
+		_roleNameToRole[roleAndName.second] = roleAndName.first;
+	
 }
 
 void DataSetView::_copy(QPoint where, bool clear)

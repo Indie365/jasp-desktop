@@ -1,11 +1,8 @@
 #ifndef DATASETBASENODE_H
 #define DATASETBASENODE_H
 
-#include "enumutilities.h"
+#include "dataenums.h"
 #include <QAbstractTableModel>
-
-DECLARE_ENUM(dataSetBaseNodeType,	unknown, dataSet, filter, column, label);
-
 
 /// Special class to be used as nodes in the overall "data"-structure, also used in QModelIndex pointer in DataSetPackage
 /// 

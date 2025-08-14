@@ -1,6 +1,5 @@
-#define ENUM_DECLARATION_CPP
-#include "datasetbasenode.h"
 #include "dataenums.h"
+#include "datasetbasenode.h"
 #include <QThread>
 #include <QGuiApplication>
 

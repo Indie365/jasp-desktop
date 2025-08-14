@@ -1,11 +1,11 @@
 #ifndef EXPANDDATAPROXYMODEL_H
 #define EXPANDDATAPROXYMODEL_H
 
-#include <QAbstractItemModel>
+#include <QIdentityProxyModel>
 #include "utils.h"
 #include "undostack.h"
 
-class ExpandDataProxyModel : public QAbstractItemModel
+class ExpandDataProxyModel : public QIdentityProxyModel
 {
 	Q_OBJECT
 
@@ -25,9 +25,6 @@ public:
 	bool						isColumnVirtual(	int col)																		const;
 	bool						expandDataSet()																						const { return _expandDataSet; }
 	void						setExpandDataSet(	bool expand)																			{ _expandDataSet = expand; }
-
-	void						setSourceModel(		QAbstractItemModel* model);
-	QAbstractItemModel*			sourceModel()																						const { return _sourceModel; }
 
 	void						removeRows(			int start, int count);
 	void						removeColumns(		int start, int count);
@@ -54,7 +51,6 @@ signals:
 	void						undoChanged();
 
 protected:
-	QAbstractItemModel*			_sourceModel			= nullptr;
 	bool						_expandDataSet			= false;
 
 	const int	EXTRA_COLS				= 7;

@@ -39,4 +39,6 @@ DECLARE_ENUM(
 	previewNominal
 );
 
+DECLARE_ENUM(dataSetBaseNodeType,	unknown, dataSet, filter, column, label);
+
 #endif // DATASETPACKAGEENUMS_H
