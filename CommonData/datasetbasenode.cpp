@@ -2,12 +2,18 @@
 #include "datasetbasenode.h"
 #include "dataenums.h"
 #include <QThread>
+#include <QGuiApplication>
 
 DataSetBaseNode::DataSetBaseNode(dataSetBaseNodeType typeNode, QObject * parent) 
-	: QAbstractTableModel(parent), _type(typeNode), _parent(dynamic_cast<DataSetBaseNode *>(parent))
+	: QAbstractTableModel(nullptr), _type(typeNode), _parent(dynamic_cast<DataSetBaseNode *>(parent))
 {
 	if(_parent)
 		_parent->registerChild(this);
+	
+	if(QGuiApplication::instance())
+		this->moveToThread(QGuiApplication::instance()->thread());
+	
+	setParent(parent);
 }
 
 DataSetBaseNode::~DataSetBaseNode()
