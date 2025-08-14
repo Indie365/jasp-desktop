@@ -2,7 +2,6 @@
 #define DATASETBASENODE_H
 
 #include "enumutilities.h"
-#include <functional>
 #include <QAbstractTableModel>
 
 DECLARE_ENUM(dataSetBaseNodeType,	unknown, dataSet, filter, column, label);
@@ -23,7 +22,7 @@ class DataSetBaseNode : public QAbstractTableModel
 public:
 			typedef std::set<DataSetBaseNode*> NodeSet;
 	
-									DataSetBaseNode(dataSetBaseNodeType typeNode, DataSetBaseNode * parent = nullptr);
+									DataSetBaseNode(dataSetBaseNodeType typeNode, QObject * parent = nullptr);
 									~DataSetBaseNode();
 	
 			dataSetBaseNodeType		nodeType() const { return _type; }

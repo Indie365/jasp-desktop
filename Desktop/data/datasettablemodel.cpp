@@ -52,6 +52,7 @@ void DataSetTableModel::setShowInactive(bool showInactive)
 void DataSetTableModel::handleDataSetChange()
 {
 	setSourceModel(DataSetPackage::pkg()->dataSet());
+	invalidate();
 }
 
 bool DataSetTableModel::filterAcceptsRow(int source_row, const QModelIndex & source_parent)	const

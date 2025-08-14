@@ -1,9 +1,10 @@
 #define ENUM_DECLARATION_CPP
 #include "datasetbasenode.h"
 #include "dataenums.h"
+#include <QThread>
 
-DataSetBaseNode::DataSetBaseNode(dataSetBaseNodeType typeNode, DataSetBaseNode * parent) 
-	: QAbstractTableModel(parent), _type(typeNode), _parent(parent)
+DataSetBaseNode::DataSetBaseNode(dataSetBaseNodeType typeNode, QObject * parent) 
+	: QAbstractTableModel(parent), _type(typeNode), _parent(dynamic_cast<DataSetBaseNode *>(parent))
 {
 	if(_parent)
 		_parent->registerChild(this);

@@ -19,21 +19,15 @@
 #include "log.h"
 #include "qutils.h"
 #include <QThread>
-#include "engine/enginesync.h"
-#include "columnencoder.h"
 #include "timers.h"
-#include "utilities/appdirs.h"
 #include "utils.h"
-#include "columnutils.h"
+#include "columnencoder.h"
+#include "utilities/appdirs.h"
+#include "engine/enginesync.h"
+#include "gui/preferencesmodel.h"
 #include "utilities/messageforwarder.h"
 #include "databaseconnectioninfo.h"
-#include "utilities/settings.h"
-#include "modules/ribbonmodel.h"
 #include "filtermodel.h"
-
-//Im having problems getting the proxy models to play nicely with beginRemoveRows etc
-//So just reset the whole thing as that is what happens in datasetview
-#define ROUGH_RESET
 
 DataSetPackage * DataSetPackage::_singleton = nullptr;
 
@@ -46,6 +40,8 @@ DataSetPackage::DataSetPackage(QObject * parent) : QObject(parent)
 	_db			= new DatabaseInterface(true);
 
 	_dataSet	= new DataSet(); //We create one here to make sure filter() etc can actually work
+	connectDataSet();
+	
 	setDefaultWorkspaceEmptyValues();
 	
 	connect(this, &DataSetPackage::isModifiedChanged,		this, &DataSetPackage::windowTitleChanged);
@@ -140,9 +136,11 @@ void DataSetPackage::connectDataSet()
 	connect(_dataSet, &DataSet::columnTypeChanged,		this, &DataSetPackage::columnDataTypeChanged);
 	connect(_dataSet, &DataSet::columnsBeingRemoved,	this, &DataSetPackage::columnsBeingRemoved	);
 	connect(_dataSet, &DataSet::labelFilterChanged,		this, &DataSetPackage::labelFilterChanged	);
-	connect(_dataSet, &DataSet::somethingModified,		this, &DataSetPackage::enableModified			);
+	connect(_dataSet, &DataSet::somethingModified,		this, &DataSetPackage::enableModified		);
 	connect(_dataSet, &DataSet::dataModeChanged,		this, &DataSetPackage::dataModeChanged		);
 	connect(_dataSet, &DataSet::sendFilter,				this, &DataSetPackage::sendFilter			);
+	
+	_dataSet->moveToThread(QGuiApplication::instance()->thread());
 	
 	
 	emit DataSetChanged();

@@ -15,6 +15,7 @@ class FilterModel : public QObject
 	Q_OBJECT
 
 	Q_PROPERTY( QVariantList filterDropDownList READ filterDropDownList NOTIFY filterDropDownListChanged)
+	Q_PROPERTY( Filter	*	filter				READ filter				NOTIFY filterChanged)
 
 public:
 	explicit					FilterModel(QObject * parent = nullptr);
@@ -36,6 +37,7 @@ public:
 				
 signals:
 				void			filterDropDownListChanged();
+				void			filterChanged();
 
 public slots:
 	void applyConstructorJson(	QString constructorJson);

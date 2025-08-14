@@ -8,7 +8,7 @@ FilterModel::FilterModel(QObject * parent)
 	: QObject(parent)
 {
 
-
+	connect(DataSetPackage::pkg(), &DataSetPackage::DataSetChanged, this, &FilterModel::filterChanged, Qt::QueuedConnection);
 }
 
 Filter *FilterModel::filter() const
