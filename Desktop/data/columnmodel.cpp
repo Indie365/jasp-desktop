@@ -630,6 +630,11 @@ int ColumnModel::rowCount(const QModelIndex & p) const
 	return !column() ? 0 : column()->labelsNonEmptyCount(); //Im having some trouble with the proxymodel, so lets take a shortcut 
 }
 
+int ColumnModel::columnCount(const QModelIndex &) const
+{
+	return 1;
+}
+
 void ColumnModel::onChosenColumnChanged()
 {
 	_selected.clear();

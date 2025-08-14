@@ -82,8 +82,6 @@ signals:
 	void				manualEditMade();
 	void				labelFilterChanged();
 
-protected:
-	std::function<void()>		_emitLabelFilterChanged;
 
 private:
 			void				_setOriginalValue(	const Json::Value & originalValue);

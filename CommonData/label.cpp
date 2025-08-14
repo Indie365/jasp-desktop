@@ -22,6 +22,9 @@ Label::Label(Column * column, const std::string &label, int value, bool filterAl
 	
 	if(id == -1)	dbCreate();
 	else			_dbId = id;
+	
+	connect(this, &Label::labelFilterChanged,	column, &Column::labelFilterChanged);
+	connect(this, &Label::manualEditMade,		column, &Column::manualEditMade);
 }
 
 void Label::dbDelete()
@@ -223,7 +226,7 @@ bool Label::setFilterAllows(bool allowFilter)
 		_filterAllows = allowFilter;
 		dbUpdate();
 
-		_emitLabelFilterChanged();
+		emit labelFilterChanged();
 
 		return true;
 	}

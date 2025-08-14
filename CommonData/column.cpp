@@ -1542,7 +1542,7 @@ void Column::labelValDisplayChanged(Label *label, const std::string &previousDis
 
 Label * Column::labelByRow(int row) const
 {
-	if (row < rowCount() && _type != columnType::scale && _ints[row] != EmptyValues::missingValueInteger)
+	if (row < rowCount() && _ints[row] != EmptyValues::missingValueInteger)
 		return labelByIntsId(_ints[row]);
 
 	return nullptr;
@@ -2490,7 +2490,7 @@ bool Column::setLabelDescription(int labelRow, const QString & newDescription)
 {
 	JASPTIMER_SCOPE(Column::setLabelDescription);
 
-	Label		*	label	= labelByRow(labelRow);
+	Label		*	label	= labelByIndexNonEmpty(labelRow);
 	label->setDescription(newDescription.toStdString());
 
 	emit dataChanged(index(labelRow, 0),	index(labelRow, columnCount()), {int(dataPkgRoles::description), Qt::DisplayRole});
@@ -2502,7 +2502,7 @@ bool Column::setLabelDisplay(int labelRow, const QString &newLabel)
 {
 	JASPTIMER_SCOPE(Column::setLabelDisplay);
 
-	Label			*	label		= labelByRow(labelRow);
+	Label			*	label		= labelByIndexNonEmpty(labelRow);
 	bool				aChange		= false,
 						setManual	= false;
 
@@ -2532,7 +2532,7 @@ bool Column::setLabelValue(int labelRow, const QString &newLabelValue)
 {
 	JASPTIMER_SCOPE(Column::setLabelValue);
 
-	Label			*	label		= labelByRow(labelRow);
+	Label			*	label		= labelByIndexNonEmpty(labelRow);
 	bool				aChange		= false,
 						aNumber		= false;
 
@@ -2583,7 +2583,7 @@ bool Column::setLabelAllowFilter(int labelRow, bool newAllowValue)
 {
 	JASPTIMER_SCOPE(Column::setLabelAllowFilter);
 
-	Label			*	label = labelByRow(labelRow);
+	Label			*	label = labelByIndexNonEmpty(labelRow);
 	bool	atLeastOneRemains = newAllowValue;
 
 	if(!atLeastOneRemains) //Do not let the user uncheck every single one because that is useless, the user wants to uncheck row so lets see if there is another one left after that.
@@ -2603,7 +2603,8 @@ bool Column::setLabelAllowFilter(int labelRow, bool newAllowValue)
 	if(atLeastOneRemains)
 	{
 		bool before = hasLabelFilter();
-		labelByRow(labelRow)->setFilterAllows(newAllowValue);
+		Label * label = labelByIndexNonEmpty(labelRow);
+		label->setFilterAllows(newAllowValue);
 
 		if(before != hasLabelFilter())
 			emit dataSetShouldRefresh();
