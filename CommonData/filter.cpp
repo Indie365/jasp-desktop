@@ -233,7 +233,10 @@ void Filter::setRFilter(const std::string &rFilter)
 	dbUpdate();
 
 	if(wasChange)
+	{
 		emit rFilterChanged();
+		setInvalidated(true);
+	}
 }
 
 void Filter::calculateFilteredRowCount()
@@ -258,7 +261,10 @@ void Filter::setGeneratedFilter(const std::string &generatedFilter)
 	dbUpdate();
 
 	if(wasChange)
+	{
+		setInvalidated(true);
 		emit generatedFilterChanged();
+	}
 }
 
 
@@ -283,7 +289,10 @@ void Filter::setConstructorR(const std::string &constructorR)
 	dbUpdate();
 
 	if(wasChange)
+	{
+		setInvalidated(true);
 		emit constructorRChanged();
+	}
 }
 
 void Filter::setInvalidated(bool invalidated)
