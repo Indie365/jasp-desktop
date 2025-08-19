@@ -26,7 +26,6 @@ public:
 				bool			hasFilter()				const;
 
 	Q_INVOKABLE bool			isJustGeneratedFilter() const;
-				void			runFilter();
 				
 signals:
 				void			filterDropDownListChanged();

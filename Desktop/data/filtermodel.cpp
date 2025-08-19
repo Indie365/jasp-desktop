@@ -51,18 +51,10 @@ void FilterModel::processFilterErrorMsg()
 	filter()->checkFilterResults();
 }
 
-void FilterModel::runFilter()
-{
-
-	filter()->setInvalidated(true);
-	//Also run it somehow!
-	assert(false);
-}
-
 void FilterModel::computeColumnSucceeded(QString columnName, QString, bool dataChanged)
 {
 	if(dataChanged && filter()->columnUsed(columnName))
-		runFilter();
+		filter()->setInvalidated(true);
 }
 
 QVariantList FilterModel::filterDropDownList() const

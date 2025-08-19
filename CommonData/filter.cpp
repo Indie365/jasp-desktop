@@ -535,5 +535,6 @@ void Filter::checkFilterResults()
 		emit refreshAllCompCols();
 		data()->resetFilterCounters(); //Should really be part of filter
 		updateStatusBar();
+		emit dataSetShouldRefresh();
 	}
 }
