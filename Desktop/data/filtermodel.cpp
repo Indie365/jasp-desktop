@@ -19,24 +19,18 @@ Filter *FilterModel::filter() const
 
 bool FilterModel::isJustGeneratedFilter() const
 {
-	return rFilter() == Filter::defaultRFilter() && constructorJson() == DEFAULT_FILTER_JSON;
+	return filter() && filter()->rFilter() == Filter::defaultRFilter() && filter()->constructorJson() == DEFAULT_FILTER_JSON;
 }
-
-QString FilterModel::rFilter()			const	{ return !filter() ? Filter::defaultRFilter()	: filter()->rFilterQ();					}
-QString FilterModel::constructorR()		const	{ return !filter() ? ""							: filter()->constructorRQ();			}
-QString FilterModel::filterErrorMsg()	const	{ return !filter() ? ""							: filter()->filterErrorMsgQ();			}
-QString FilterModel::generatedFilter()	const	{ return !filter() ? DEFAULT_FILTER_GEN			: filter()->generatedFilterQ();			}
-QString FilterModel::constructorJson()	const	{ return !filter() ? DEFAULT_FILTER_JSON		: filter()->constructorJsonQ();			}
 
 void FilterModel::applyConstructorJson(QString newConstructorJson)
 {
-	if (newConstructorJson != constructorJson())
+	if (newConstructorJson != filter()->constructorJson())
 		UndoStack::singleton()->pushCommand(new SetJsonFilterCommand(filter(), newConstructorJson));
 }
 
 void FilterModel::applyRFilter(QString newRFilter)
 {
-	if (newRFilter != rFilter())
+	if (newRFilter != filter()->rFilter())
 		UndoStack::singleton()->pushCommand(new SetRFilterCommand(filter(), newRFilter));
 }
 

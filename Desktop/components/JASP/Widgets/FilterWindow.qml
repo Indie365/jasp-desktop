@@ -30,7 +30,7 @@ FocusScope
 				
 				//Now this might be caused by some labelfilter, or something. However, the filterwindow by default does not show the generatedFilter
 				//Maybe its better to open it on the R display then?
-				if(filterModel.filter.isJustGeneratedFilter())
+				if(filterModel.isJustGeneratedFilter())
 					filterContainer.showEasyFilter = false
 			}
 		}

@@ -21,14 +21,7 @@ public:
 	explicit					FilterModel(QObject * parent = nullptr);
 
 				Filter		*	filter()				const;
-				void			init();
 
-				QString			rFilter()				const;
-				QString			constructorR()			const;
-				QString			statusBarText()			const;
-				QString			filterErrorMsg()		const;
-				QString			generatedFilter()		const;
-				QString			constructorJson()		const;
 				QVariantList	filterDropDownList()	const;
 				bool			hasFilter()				const;
 
