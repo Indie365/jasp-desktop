@@ -19,6 +19,7 @@ Filter::Filter(DataSet * data)
 	connectionCreation();
 	
 	_rFilter			= fq(defaultRFilter());
+	_labelGen			= new LabelFilterGenerator(this);
 }
 
 Filter::Filter(DataSet * data, const std::string & name, bool createIfMissing)
@@ -39,11 +40,7 @@ void Filter::connectionCreation()
 	connect(this,	&Filter::dataSetShouldRefresh,	_data,	&DataSet::refresh			);
 	connect(this,	&Filter::refreshAllAnalyses,	_data,	&DataSet::refreshAllAnalyses);
 	connect(this,	&Filter::refreshAllCompCols,	_data,	&DataSet::refreshAllCompCols);
-	connect(_data,	&DataSet::datasetChanged,		this,	&Filter::datasetChanged		);
-	
-	
-	
-		
+	connect(_data,	&DataSet::datasetChanged,		this,	&Filter::datasetChanged		);	
 }
 
 void Filter::dbCreate()
@@ -502,17 +499,17 @@ void Filter::setRFilterQ(const QString &newRFilter)
 
 void Filter::setConstructorRQ(const QString &newConstructorR) 
 { 
-	setGeneratedFilter(	fq(newConstructorR));	
+	setConstructorR(	fq(newConstructorR));	
 }
 
 void Filter::setGeneratedFilterQ(const QString &newGeneratedFilter) 
 { 
-	setConstructorJson(	fq(newGeneratedFilter));	
+	setGeneratedFilter(	fq(newGeneratedFilter));	
 }
 
 void Filter::setConstructorJsonQ(const QString &newconstructorJson) 
 { 
-	setConstructorR(		fq(newconstructorJson));	
+	setConstructorJson(		fq(newconstructorJson));	
 }
 
 void Filter::setFilterErrorMsgQ(const QString &newFilterErrorMsg) 

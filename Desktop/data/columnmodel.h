@@ -152,7 +152,6 @@ signals:
 	void allFiltersReset();
 	void rowWidthChanged();
 	void dropLevelsChanged();
-	void labelFilterChanged();
 	void valueMaxWidthChanged();
 	void columnDescriptionChanged();
 	void labelMaxWidthChanged();
