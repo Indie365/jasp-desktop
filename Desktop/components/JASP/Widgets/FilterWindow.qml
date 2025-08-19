@@ -16,7 +16,7 @@ FocusScope
 	property int	desiredHeight:			easyFilterConstructor.desiredHeight
 	
 	onShowEasyFilterChanged:	if(!showEasyFilter) absorbModelRFilter()
-	onVisibleChanged:			if(!visible) filterWindow.close()
+	onVisibleChanged:			if(!visible)		filterWindow.close()
 
 	Connections
 	{
@@ -307,7 +307,7 @@ FocusScope
 					Rectangle
 					{
 						id:				filterGeneratedBox
-						height:			filterGeneratedEdit.contentHeight
+						height:			filterGeneratedEdit.height
 						color:			"transparent"
 						border.color:	"lightGray"
 						border.width:	1
@@ -331,8 +331,8 @@ FocusScope
 							anchors.top:			filterGeneratedBox.top
 							anchors.left:			resetAllGeneratedFilters.right
 							anchors.right:			filterGeneratedBox.right
-							text:					filterModel.filter.generatedFilter +"\n"
-							height:					contentHeight
+							text:					filterModel.filter.generatedFilter
+							height:					implicitHeight
 							readOnly:				true
 							color:					jaspTheme.grayDarker
 							selectByMouse:			true

@@ -161,8 +161,6 @@ private:
 	boolvec						_filtered;
 	stringset					_columnsInConstructorJson,
 								_columnsUsedInRFilter;
-	
-	void						bindStdFunctionsToSignals();
 	QString						_statusBarText;
 
 	LabelFilterGenerator	*	_labelGen	= nullptr;

@@ -10,9 +10,15 @@
 #include "labelfiltergenerator.h"
 
 Filter::Filter(DataSet * data)
-	: DataSetBaseNode(dataSetBaseNodeType::filter, data), _data(data), _name(DEFAULT_FILTER_NAME)
+: DataSetBaseNode(dataSetBaseNodeType::filter, data), 
+  _data(				data), 
+  _name(				DEFAULT_FILTER_NAME),
+  _constructorJson(		DEFAULT_FILTER_JSON),
+  _generatedFilter(		DEFAULT_FILTER_GEN)
 { 
 	connectionCreation();
+	
+	_rFilter			= fq(defaultRFilter());
 }
 
 Filter::Filter(DataSet * data, const std::string & name, bool createIfMissing)
