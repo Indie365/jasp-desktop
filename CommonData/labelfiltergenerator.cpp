@@ -10,6 +10,7 @@ LabelFilterGenerator::LabelFilterGenerator(Filter * filter)
 {
 	connect(_filter->data(),	&DataSet::labelFilterChanged,	this,	&LabelFilterGenerator::regenerateGeneratedFilter	);
 	connect(_filter->data(),	&DataSet::allFiltersReset,		this,	&LabelFilterGenerator::regenerateGeneratedFilter	);
+	connect(_filter,			&Filter::constructorRChanged,	this,	&LabelFilterGenerator::regenerateGeneratedFilter	);
 }
 
 std::string LabelFilterGenerator::generateFilter()

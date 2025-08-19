@@ -275,7 +275,10 @@ void Filter::setConstructorJson(const std::string &constructorJson)
 	dbUpdate(); 
 
 	if(wasChange)
+	{
+		setInvalidated(true);
 		emit constructorJsonChanged();
+	}
 }
 
 void Filter::setConstructorR(const std::string &constructorR)

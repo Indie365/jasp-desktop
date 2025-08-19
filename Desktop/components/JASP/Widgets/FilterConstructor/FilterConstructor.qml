@@ -363,6 +363,7 @@ Item
 		{
 			if(jsonConverter.jaspsFilterConstructorJSON !== JSON.stringify(parent.returnFilterJSON()))
 			{
+				//messages.log("onJaspsFilterConstructorJSONChanged!");
 				parent.initializeFromJSON()
 				filterConstructor.checkAndApplyFilter()
 			}
