@@ -4,7 +4,7 @@
 #include <string>
 #include <json/json.h>
 #include "datasetbasenode.h"
-
+#include "columntype.h"
 
 class Column;
 class DatabaseInterface;
@@ -55,6 +55,10 @@ public:
 			double				originalValueAsDouble()		const	{ return _dblValue;			}
 	std::pair<std::string
 		,std::string>			origValDisplay()			const	{ return std::make_pair(originalValueAsString(), label()); }
+			std::string			getValue(	bool fancyEmptyValue = false, bool ignoreEmptyValue = false, bool sepas = true, columnType asType = columnType::unknown)	const; ///< Returns the ("original") value. Basically whatever the user would like to see as value. Stored internally as json
+			std::string			getDisplay(	bool fancyEmptyValue = true, bool sepas = true)									const;
+			std::string			getShadow(	bool fancyEmptyValue = true, bool sepas = true)									const;
+			std::string			getLabel(	bool ignoreEmptyValue = false)	const;
 
 	static	std::string			originalValueAsString(const Column * column, const Json::Value & originalValue, bool fancyEmptyValue = false, bool ignoreEmpty=true);
 			std::string			originalValueAsString(bool fancyEmptyValue = false, bool ignoreEmpty = true)		const;

@@ -334,3 +334,35 @@ QVariant Label::data(const QModelIndex &index, int role) const
 	
 	return QVariant();
 }
+
+
+
+std::string Label::getValue(bool fancyEmptyValue, bool ignoreEmptyValue, bool sepas, columnType asType) const
+{
+	if(asType == columnType::unknown)
+		asType = _column->type();
+	
+	if (asType == columnType::scale)
+		return _column->doubleToDisplayString(originalValueAsDouble(), fancyEmptyValue, ignoreEmptyValue, sepas);
+
+	return originalValueAsString(fancyEmptyValue, ignoreEmptyValue);	
+}
+
+std::string Label::getLabel(bool ignoreEmptyValue) const
+{
+	return ignoreEmptyValue ?	label() 	:	labelDisplay();
+}
+
+std::string Label::getDisplay(bool fancyEmptyValue, bool sepas) const
+{
+	return _column->type() == columnType::scale	
+		?	getValue(fancyEmptyValue, false, sepas)
+		:	getLabel(false);
+}
+
+std::string Label::getShadow(bool fancyEmptyValue, bool sepas) const
+{
+	return _column->type() != columnType::scale	
+		?	getValue(fancyEmptyValue, true, sepas)
+		:	getLabel(fancyEmptyValue);
+}

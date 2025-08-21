@@ -166,11 +166,16 @@ public:
 			void					valuesReverse();
 			void					labelsOrderByValue(bool doDbUpdateEtc=true);
 
-			std::string				operator[](	size_t row); ///< Display value/label for row
-			std::string				getValue(	size_t row,	bool fancyEmptyValue = false, bool ignoreEmptyValue = false, bool sepas = true, columnType asType = columnType::unknown)	const; ///< Returns the ("original") value. Basically whatever the user would like to see as value. Stored internally as json
-			std::string				getDisplay(	size_t row,	bool fancyEmptyValue = true, bool sepas = true)									const;
-			std::string				getShadow(	size_t row,	bool fancyEmptyValue = true, bool sepas = true)									const;
-			std::string				getLabel(	size_t row,	bool fancyEmptyValue = false, bool ignoreEmptyValue = false, bool sepas = true)	const;
+			std::string				operator[](				size_t row); ///< Display value/label for row
+			std::string				getValue(				size_t row,	bool fancyEmptyValue = false, bool ignoreEmptyValue = false, bool sepas = true, columnType asType = columnType::unknown)	const; ///< Returns the ("original") value. Basically whatever the user would like to see as value. Stored internally as json
+			std::string				getDisplay(				size_t row,	bool fancyEmptyValue = true, bool sepas = true)									const;
+			std::string				getShadow(				size_t row,	bool fancyEmptyValue = true, bool sepas = true)									const;
+			std::string				getLabel(				size_t row,	bool fancyEmptyValue = false, bool ignoreEmptyValue = false, bool sepas = true)	const;
+			std::string				getValueIndexNonEmpty(	size_t row,	bool fancyEmptyValue = false, bool ignoreEmptyValue = false, bool sepas = true, columnType asType = columnType::unknown)	const; ///< Returns the ("original") value. Basically whatever the user would like to see as value. Stored internally as json
+			std::string				getDisplayIndexNonEmpty(size_t row,	bool fancyEmptyValue = true, bool sepas = true)									const;
+			std::string				getShadowIndexNonEmpty(	size_t row,	bool fancyEmptyValue = true, bool sepas = true)									const;
+			std::string				getLabelIndexNonEmpty(	size_t row,	bool fancyEmptyValue = false, bool ignoreEmptyValue = false)	const;
+			
 			stringvec				valuesAsStrings()																						const;
 			stringvec				labelsAsStrings()																						const;
 			stringvec				nonEmptyLevelsStrings()																					const;

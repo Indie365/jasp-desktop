@@ -1212,6 +1212,39 @@ std::string Column::getLabel(size_t row, bool fancyEmptyValue, bool ignoreEmptyV
 	return fancyEmptyValue ? EmptyValues::displayString() : "";
 }
 
+
+std::string Column::getDisplayIndexNonEmpty(size_t row, bool fancyEmptyValue, bool sepas) const
+{
+	Label * label = labelByIndexNonEmpty(row);
+	
+	return label	? label->getDisplay(fancyEmptyValue, sepas) 
+					: fancyEmptyValue ? EmptyValues::displayString() : "";
+}
+
+std::string Column::getShadowIndexNonEmpty(size_t row, bool fancyEmptyValue, bool sepas) const
+{
+	Label * label = labelByIndexNonEmpty(row);
+	
+	return label	? label->getShadow(fancyEmptyValue, sepas) 
+					: fancyEmptyValue ? EmptyValues::displayString() : "";
+}
+
+std::string Column::getValueIndexNonEmpty(size_t row, bool fancyEmptyValue, bool ignoreEmptyValue, bool sepas, columnType asType) const
+{
+	Label * label = labelByIndexNonEmpty(row);
+	
+	return label	? label->getValue(fancyEmptyValue, ignoreEmptyValue, sepas, asType)
+					: fancyEmptyValue ? EmptyValues::displayString() : "";
+}
+
+std::string Column::getLabelIndexNonEmpty(size_t row, bool fancyEmptyValue, bool ignoreEmptyValue) const
+{
+	Label * label = labelByIndexNonEmpty(row);
+	
+	return label	? label->getLabel(ignoreEmptyValue)
+					: fancyEmptyValue ? EmptyValues::displayString() : "";
+}
+
 std::string Column::doubleToDisplayString(double dbl, bool fancyEmptyValue, bool ignoreEmptyValue, bool sepas) const
 {
 	ignoreEmptyValue = ignoreEmptyValue && !std::isnan(dbl);
@@ -1778,7 +1811,9 @@ std::set<qsizetype> Column::labelsMoveRows(std::vector<qsizetype> rows, bool up)
 
 	_labels = new_labels;
 	_dbUpdateLabelOrder();
-
+	
+	refresh();
+	
 	return rowsChanged;
 }
 
@@ -1788,6 +1823,7 @@ void Column::labelsReverse()
 	
 	std::reverse(_labels.begin(), _labels.end());
 	_dbUpdateLabelOrder();
+	refresh();
 }
 
 void Column::labelsOrderByValue(bool doDbUpdateEtc)
@@ -1821,6 +1857,8 @@ void Column::labelsOrderByValue(bool doDbUpdateEtc)
 	
 	if(doDbUpdateEtc)
 		_dbUpdateLabelOrder(false);
+	
+	refresh();
 }
 
 doublevec Column::valuesNumericOrdered()
@@ -2429,18 +2467,23 @@ QVariant Column::data(const QModelIndex &index, int role) const
 	if(role == Qt::DisplayRole) //You can specifically ask for the role you want, but the default one will show something according with headerData
 		role = [](int c){ return int(c == 0 ? dataPkgRoles::filter : c == 1 ? dataPkgRoles::value : dataPkgRoles::label); }(index.column());
 	
+	Label * label = labelByIndexNonEmpty(index.row());
+	
+	if(!label)
+		return QVariant();
+	
 	switch(role)
 	{
 	case int(dataPkgRoles::nonFilteredNumericValuesCount):	return nonFilteredNumericsCount();
 	case int(dataPkgRoles::nonFilteredLevels):				return tq(nonFilteredLevels());
 	case int(dataPkgRoles::valuesDblList):					return getColumnValuesAsDoubleList();
-	case int(dataPkgRoles::description):					return index.row() >= labels().size() ? "" : tq(labels()[index.row()]->description());
-	case int(dataPkgRoles::filter):							return index.row() >= labels().size() || labels()[index.row()]->filterAllows();
-	case int(dataPkgRoles::value):							return tq(getValue(index.row()));
+	case int(dataPkgRoles::description):					return tq(label->description());
+	case int(dataPkgRoles::filter):							return label->filterAllows();
+	case int(dataPkgRoles::value):							return tq(label->originalValueAsString());
 	case int(dataPkgRoles::lines):							return data()->getDataSetViewLines(index.row() == 0, index.column() == 0, true, true);
 	case int(dataPkgRoles::label):							[[fallthrough]];
-	case Qt::DisplayRole:									return tq(getDisplay(index.row(), true, true));
-	case int(dataPkgRoles::noSepaDisplay):					return tq(getDisplay(index.row(), false, false));
+	case Qt::DisplayRole:									[[fallthrough]];
+	case int(dataPkgRoles::noSepaDisplay):					return tq(label->label());
 	default:												return QVariant();
 	}
 }
