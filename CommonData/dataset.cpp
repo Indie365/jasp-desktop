@@ -265,6 +265,7 @@ void DataSet::setDataMode(bool mode)
 	
 	_dataMode = mode; 
 	emit dataModeChanged(_dataMode);
+	refresh();
 }
 
 

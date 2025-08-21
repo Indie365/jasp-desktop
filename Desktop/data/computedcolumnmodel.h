@@ -78,7 +78,7 @@ signals:
 				void	dataColumnAdded(QString columnName);
 				void	columnTypeChanged();
 				void	computeFilterChanged();
-				void	chooseColumn(QString colId);
+				void	chooseColumn(QString colName, int colIndex);
 				void	computeColumnIconSourceChanged();
 				
 public slots:

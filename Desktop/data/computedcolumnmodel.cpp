@@ -450,7 +450,7 @@ Column * ComputedColumnModel::createComputedColumn(const std::string & name, int
 	if(showComputedColumn)
 	{
 		selectColumn(createdColumn);
-		emit chooseColumn(tq(createdColumn->name()));
+		emit chooseColumn(tq(createdColumn->name()), createdColumn->data()->columnIndex(createdColumn));
 	}
 
 	return createdColumn;

@@ -2016,7 +2016,7 @@ bool Column::isColumnDifferentFromStringLookUps(const std::string & title, size_
 	return false;
 }
 
-const QString &Column::nameQ() const
+const QString Column::nameQ() const
 {
 	return tq(name());
 }

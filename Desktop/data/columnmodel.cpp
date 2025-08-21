@@ -537,20 +537,21 @@ int ColumnModel::chosenColumn() const
 	return c->data()->columnIndex(c);
 }
 
-void ColumnModel::setChosenColumnByName(const QString & chosenName)
+void ColumnModel::setChosenColumnByName(const QString chosenNameQ, int colIndex)
 {
+	std::string chosenName = fq(chosenNameQ);
 	// Always set the chosen column even if it is the same one: the ColumnModel might be not reset correctly when the dataset is closed.
 
 	//If the user deletes the name the column ought to be removed because we cannot have columns without a name!
 	int deleteMe = column() && column()->name() == "" ? _columnIndex : -1;
 
-	emit beforeChangingColumn(chosenName);
+	emit beforeChangingColumn(chosenNameQ);
 
 	//This only works as long as we have a single dataSet but lets not go overboard with rewriting stuff atm
 	DataSet * data = DataSetPackage::pkg()->dataSet();
 	clearVirtual();
 	
-	Column * chosenColumn = data->column(fq(chosenName));
+	Column * chosenColumn = data->column(chosenName);
 	
 	_virtual = !chosenColumn;
 	emit isVirtualChanged();
@@ -561,7 +562,7 @@ void ColumnModel::setChosenColumnByName(const QString & chosenName)
 	if(_column)
 		connect(_column,	&Column::modelReset,					this, &ColumnModel::rowsTotalChanged,			Qt::UniqueConnection);
 	
-	_columnIndex = chosenColumn->data()->columnIndex(chosenColumn);
+	_columnIndex = colIndex != -1 || _virtual ? colIndex : chosenColumn->data()->columnIndex(chosenColumn);
 
 	refresh();
 
@@ -572,11 +573,27 @@ void ColumnModel::setChosenColumnByName(const QString & chosenName)
 void ColumnModel::setChosenColumn(int columnIndex)
 {
 	DataSet * data	= DataSetPackage::pkg()->dataSet();
+	Column  * col	= data->column(columnIndex);
 	
-	setChosenColumnByName(tq(data->column(columnIndex)->name()));
+	if(col)
+	{
+		setChosenColumnByName(col->nameQ());
+		return;
+	}
+	
+	_columnIndex = columnIndex;
+	
+	_virtual = true;
+	emit isVirtualChanged();
+	
+	setSourceModel(nullptr);
+	
+	_column = nullptr;
+	refresh();
+	
 }
 
-void ColumnModel::columnAddedManuallyHandler(const QString &chosenName) 
+void ColumnModel::columnAddedManuallyHandler(const QString chosenName) 
 { 
 	setChosenColumnByName(chosenName); 
 	setVisible(true);
@@ -700,7 +717,7 @@ void ColumnModel::checkRemovedColumns(int columnIndex, int count)
 	}
 }
 
-void ColumnModel::openComputedColumn(const QString & name)
+void ColumnModel::openComputedColumn(const QString name)
 {
 	setChosenColumnByName(name);
 	setVisible(true);

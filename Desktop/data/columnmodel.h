@@ -127,8 +127,8 @@ public slots:
 	void filteredOutChangedHandler(int col);
 	void setVisible(bool visible);
 	void setChosenColumn(int chosenColumn);
-	void setChosenColumnByName(const QString & chosenName);
-	void columnAddedManuallyHandler(const QString & chosenName);
+	void setChosenColumnByName(const QString chosenName, int colIndex=-1);
+	void columnAddedManuallyHandler(const QString chosenName);
 	void setSelected(int row, int modifier);
 	void setColumnNameQ(QString newColumnName);
 	void removeAllSelected();
@@ -138,7 +138,7 @@ public slots:
 	void refresh();
 	void checkRemovedColumns(int columnIndex, int count);
 	void checkInsertedColumns(const QModelIndex & parent, int first, int last);
-	void openComputedColumn(const QString & name);
+	void openComputedColumn(const QString name);
 	void checkCurrentColumn( QStringList changedColumns, QStringList missingColumns, QMap<QString, QString>	changeNameColumns, bool rowCountChanged, bool hasNewColumns);
 	void setCompactMode(bool newCompactMode);
 	void languageChangedHandler();

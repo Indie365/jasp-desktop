@@ -128,7 +128,7 @@ public:
 			bool					autoSortByValue()		const	{ return _autoSortByValue;	}
 			computedColumnType		codeType()				const	{ return _codeType;			}
 			const std::string	&	name()					const	{ return _name;				}
-			const QString		&	nameQ()					const;
+			const QString			nameQ()					const;
 			const std::string	&	title()					const	{ return _title.empty() ? _name : _title;	}
 			const std::string	&	error()					const	{ return _error;			}
 			const std::string	&	rCode()					const	{ return _rCode;			}
