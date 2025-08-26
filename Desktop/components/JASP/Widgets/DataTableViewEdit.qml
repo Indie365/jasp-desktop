@@ -4,8 +4,9 @@ import JASP.Controls		as JaspControls
 import QtQml.Models
 
 
-Item
+Rectangle
 {
+	color: "purple"
 	id:							editItemRoot
 	z:							10
 	onVisibleChanged:			{ isEditing = false; keyPressed = false }
