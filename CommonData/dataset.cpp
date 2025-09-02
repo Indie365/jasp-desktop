@@ -1038,7 +1038,7 @@ QVariant DataSet::headerData(int section, Qt::Orientation orientation, int role)
 
 Qt::ItemFlags DataSet::flags(const QModelIndex &index) const
 {
-	bool	isEditable	= dataMode() && index.column() >= 0 && index.column() < columnCount() && columns()[index.column()]->isComputed();
+	bool	isEditable	= dataMode() && index.column() >= 0 && index.column() < columnCount() && !columns()[index.column()]->isComputed();
 
 	return Qt::ItemIsSelectable | Qt::ItemIsEnabled | (isEditable ? Qt::ItemIsEditable : Qt::NoItemFlags);
 }
